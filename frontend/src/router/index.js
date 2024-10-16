@@ -1,6 +1,9 @@
 import { createWebHistory, createRouter } from "vue-router";
-import LoginForm from "@/views/LoginForm";
-import SignupForm from "@/views/SignupForm";
+import LoginForm from "@/views/LoginForm.vue";
+import SignupForm from "@/views/SignupForm.vue";
+import EmailForm from "@/views/EmailForm.vue";
+import UserInfoForm from "@/views/UserInfoForm.vue";
+import MapView from "@/views/MapView.vue";
 
 const routes = [
   //   {
@@ -18,6 +21,22 @@ const routes = [
     name: "Signup",
     component: SignupForm,
   },
+  {
+    path: '/email',
+    name: 'Email',
+    component: EmailForm
+  },
+  {
+    path: '/userInfo',
+    name: 'UserInfo',
+    component: UserInfoForm
+  },
+  {
+    path: '/MapView',
+    name: 'MapView',
+    component: MapView
+  },
+  
 ];
 
 const router = createRouter({
