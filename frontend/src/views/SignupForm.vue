@@ -1,9 +1,9 @@
 <template>
   <div class="signup-container">
-    <h1>Sign Up</h1>
+    <h1>NEW ACCOUNT</h1>
     <form @submit.prevent="handleSignup">
       <div class="form-group">
-        <label for="username">Username</label>
+        <!-- <label for="username">ID</label> -->
         <input
           v-model="username"
           type="text"
@@ -13,7 +13,7 @@
         />
       </div>
       <div class="form-group">
-        <label for="password">Password</label>
+        <!-- <label for="password">Password</label> -->
         <input
           v-model="password"
           type="password"
@@ -21,6 +21,58 @@
           placeholder="Enter password"
           required
         />
+      </div>
+      <div class="form-group">
+        <!-- <label for="pNumber">PHONE NUMBER</label> -->
+        <input
+          v-model="pNumber"
+          type="text"
+          id="pNumber"
+          placeholder="PHONE NUMBER"
+          required
+        />
+      </div>
+      <div class="form-group">
+        <!-- <label for="Name">NAME</label> -->
+        <input
+          v-model="name"
+          type="text"
+          id="name"
+          placeholder="Enter NAME"
+          required
+        />
+      </div>
+      <div class="form-group">
+        <!-- <label for="email">EMAIL</label> -->
+        <input
+          v-model="email"
+          type="text"
+          id="email"
+          placeholder="Enter EMAIL"
+          required
+        />
+      </div>
+      <div class="form-group radio-group">
+        <div class="radio-item">
+          <input
+            type="radio"
+            name="userType"
+            id="business"
+            value="Business"
+            v-model="userType"
+          />
+          <label for="business">사업자</label>
+        </div>
+        <div class="radio-item">
+          <input
+            type="radio"
+            name="userType"
+            id="admin"
+            value="Admin"
+            v-model="userType"
+          />
+          <label for="admin">관리자</label>
+        </div>
       </div>
       <button type="submit">Sign Up</button>
     </form>
@@ -55,6 +107,24 @@ export default {
   text-align: center;
 }
 
+h1{
+  align-content:start
+}
+.radio-group {
+  display: flex;
+  justify-content: left;
+  gap: 70px; /* 각 항목 간의 간격 조절 */
+}
+
+.radio-item {
+  display: inline-flex; /* 라디오 버튼과 레이블을 가로로 정렬 */
+  align-items: center; /* 수직 중앙 정렬 */
+}
+label {
+  margin-left: 5px; /* 레이블과 라디오 버튼 간의 간격 */
+  writing-mode: horizontal-tb
+}
+
 .form-group {
   margin-bottom: 15px;
 }
@@ -84,4 +154,10 @@ button {
 button:hover {
   background-color: #38a169;
 }
+
+.error {
+  color: red;
+  margin-top: 10px;
+}
+
 </style>
