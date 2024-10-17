@@ -1,17 +1,17 @@
-<template>
-  <img alt="Vue logo" src="./assets/logo.png">
-  <HelloWorld msg="Welcome to Your Vue.js App"/>
+<!-- <template>
+  <img alt="Vue logo" src="./assets/logo.png" />
+  <HelloWorld msg="Welcome to Your Vue.js App" />
 </template>
 
 <script>
-import HelloWorld from './components/HelloWorld.vue'
+import HelloWorld from "./components/HelloWorld.vue";
 
 export default {
-  name: 'App',
+  name: "App",
   components: {
-    HelloWorld
-  }
-}
+    HelloWorld,
+  },
+};
 </script>
 
 <style>
@@ -23,29 +23,17 @@ export default {
   color: #2c3e50;
   margin-top: 60px;
 }
-</style>
-
-
-<!--<template>
-  <!-- <div id="app">
+</style> -->
+<template>
+  <div id="app">
     <router-view />
-  </div> -->
-
-  <UserInfoForm/>
-
-   <!-- <EmailForm/> -->
+  </div>
 </template>
 
 <script>
-import UserInfoForm from "@/views/UserInfoForm.vue";
-//import EmailForm from "./views/EmailForm.vue";
-
 export default {
-  name: 'App',
-  components:{
-    UserInfoForm
-  }
-}
+  name: "App",
+};
 </script>
 
 <style>
@@ -58,4 +46,3 @@ export default {
   margin-top: 60px;
 }
 </style>
--->

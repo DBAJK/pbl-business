@@ -3,7 +3,7 @@ import LoginForm from "@/views/LoginForm.vue";
 import SignupForm from "@/views/SignupForm.vue";
 import EmailForm from "@/views/EmailForm.vue";
 import UserInfoForm from "@/views/UserInfoForm.vue";
-import MapView from "@/views/MapView.vue";
+import MapForm from "@/views/MapForm.vue";
 
 const routes = [
   //   {
@@ -17,26 +17,25 @@ const routes = [
     component: LoginForm, //로그인 컴포넌트 추가
   },
   {
-    path: "/Signup",
-    name: "Signup",
+    path: "/SignupForm",
+    name: "SignupForm",
     component: SignupForm,
   },
   {
-    path: '/email',
-    name: 'Email',
-    component: EmailForm
+    path: "/EmailForm",
+    name: "EmailForm",
+    component: EmailForm,
   },
   {
-    path: '/userInfo',
-    name: 'UserInfo',
-    component: UserInfoForm
+    path: "/UserInfoForm",
+    name: "UserInfoForm",
+    component: UserInfoForm,
   },
   {
-    path: '/MapView',
-    name: 'MapView',
-    component: MapView
+    path: "/MapForm",
+    name: "MapForm",
+    component: MapForm,
   },
-  
 ];
 
 const router = createRouter({

@@ -1,29 +1,31 @@
 <template>
+  <head>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3"
+      crossorigin="anonymous"
+    />
+  </head>
   <div class="login-container">
-    <h1>Login</h1>
-    <form @submit.prevent="handleLogin">
+    <form @submit.prevent="login">
       <div class="form-group">
-        <label for="username">Username</label>
-        <input
-          v-model="username"
-          type="text"
-          id="username"
-          placeholder="Enter username"
-          required
-        />
+        <div class="input-form-box">
+          <span>아이디 </span
+          ><input type="text" name="uid" class="form-control" />
+        </div>
       </div>
       <div class="form-group">
-        <label for="password">Password</label>
-        <input
-          v-model="password"
-          type="password"
-          id="password"
-          placeholder="Enter password"
-          required
-        />
+        <div class="input-form-box">
+          <span>비밀번호 </span
+          ><input type="password" name="upw" class="form-control" />
+        </div>
       </div>
-      <a @click="goSignupForm">회원가입</a>
       <button type="submit">Login</button>
+      <a @click="goSignupForm">회원가입</a>
+      <a @click="goEmailForm">이메일</a>
+      <a @click="goUserInfoForm">유저 정보</a>
+      <a @click="goMapForm">지도 화면</a>
     </form>
     <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
   </div>
@@ -39,7 +41,7 @@ export default {
     };
   },
   methods: {
-    handleLogin() {
+    login() {
       if (this.username === "admin" && this.password === "password") {
         alert("Login successful");
         // 로그인 성공 후, 다른 페이지로 이동 처리 등을 할 수 있습니다.
@@ -48,7 +50,16 @@ export default {
       }
     },
     goSignupForm() {
-      this.$router.push({ name: "Signup" }); // 회원가입 페이지로 이동
+      this.$router.push("/SignupForm"); // 회원가입 페이지로 이동
+    },
+    goEmailForm() {
+      this.$router.push("/EmailForm"); // 회원가입 페이지로 이동
+    },
+    goUserInfoForm() {
+      this.$router.push("/UserInfoForm"); // 회원가입 페이지로 이동
+    },
+    goMapForm() {
+      this.$router.push("/MapForm"); // 회원가입 페이지로 이동
     },
   },
 };
@@ -56,21 +67,33 @@ export default {
 
 <style scoped>
 .login-container {
-  max-width: 400px;
+  max-width: 800px;
   margin: 100px auto;
   padding: 20px;
-  border: 1px solid #ccc;
-  border-radius: 10px;
   text-align: center;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
 }
 
 .form-group {
   margin-bottom: 15px;
+  width: 400px;
+  text-align: center;
+  background-color: #ffffff;
 }
-
-label {
-  display: block;
+.input-form-box {
+  border: 0px solid #ff0000;
+  display: flex;
   margin-bottom: 5px;
+}
+.input-form-box > span {
+  display: block;
+  text-align: left;
+  padding-top: 5px;
+  min-width: 65px;
 }
 
 input {

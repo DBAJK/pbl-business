@@ -102,18 +102,15 @@ export default {
   max-width: 400px;
   margin: 100px auto;
   padding: 20px;
-  border: 1px solid #ccc;
-  border-radius: 10px;
   text-align: center;
 }
 
-h1{
-  align-content:start
+h1 {
+  align-content: start;
 }
 .radio-group {
   display: flex;
   justify-content: left;
-  gap: 70px; /* 각 항목 간의 간격 조절 */
 }
 
 .radio-item {
@@ -122,7 +119,15 @@ h1{
 }
 label {
   margin-left: 5px; /* 레이블과 라디오 버튼 간의 간격 */
-  writing-mode: horizontal-tb
+  width: 100px;
+}
+input[type="radio" i] {
+  background-color: initial;
+  cursor: default;
+  appearance: auto;
+  box-sizing: border-box;
+  padding: initial;
+  border: initial;
 }
 
 .form-group {
@@ -159,5 +164,4 @@ button:hover {
   color: red;
   margin-top: 10px;
 }
-
 </style>
