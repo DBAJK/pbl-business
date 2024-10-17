@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class WebController {
-    @GetMapping("/vue")
+    @GetMapping("/bussiness")
     public String vue(){
         return "vue/index.html";
     }
