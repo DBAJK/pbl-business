@@ -2,16 +2,15 @@ const path = require("path");
 
 module.exports = {
   devServer: {
-    port: 8082,
     proxy: "http://localhost:8787",
-    disableHostCheck: true,
+    port:8989,
   },
   indexPath: "../../templates/vue/index.html",
   publicPath: "/vue",
   outputDir: path.resolve(
     __dirname,
-    "../backend/src/main/resources/static/vue"
-  ),
+    "../pbl_business_back/src/main/resources/static/vue"
+  )
 };
 
 /*

@@ -12,41 +12,49 @@
       <div class="form-group">
         <div class="input-form-box">
           <span>아이디 </span
-          ><input type="text" name="uid" class="form-control" />
+          ><input type="text" name="uid" v-model="userName" class="form-control" />
         </div>
       </div>
       <div class="form-group">
         <div class="input-form-box">
           <span>비밀번호 </span
-          ><input type="password" name="upw" class="form-control" />
+          ><input type="password" name="upw" v-model="password" class="form-control" />
         </div>
       </div>
       <button type="submit">Login</button>
       <a @click="goSignupForm">회원가입</a>
       <a @click="goEmailForm">이메일</a>
       <a @click="goUserInfoForm">유저 정보</a>
-      <a @click="goMapForm">지도 화면</a>
+      <!-- <a @click="goMapForm">지도 화면</a> -->
     </form>
     <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
   </div>
 </template>
 
 <script>
+
 export default {
   data() {
     return {
-      username: "",
+      userName: "",
       password: "",
       errorMessage: "",
     };
   },
   methods: {
-    login() {
-      if (this.username === "admin" && this.password === "password") {
-        alert("Login successful");
-        // 로그인 성공 후, 다른 페이지로 이동 처리 등을 할 수 있습니다.
-      } else {
-        this.errorMessage = "Invalid username or password";
+    async login() {
+      try {
+        const response = await this.$axios.post('/business/login', {
+          userName: this.userName,
+          password: this.password
+        });
+        if(response.data == 1){
+          this.$router.push("/MapForm"); // 지도 메인 화면으로 이동
+        }else{
+          alert(this.userName + "에 대한 계정이 없습니다\n 아이디와 비밀번호를 확인해주세요."); 
+        }
+      } catch (error) {
+        this.errorMessage = '아이디와 비밀번호를 확인하세요.';
       }
     },
     goSignupForm() {
@@ -54,12 +62,6 @@ export default {
     },
     goEmailForm() {
       this.$router.push("/EmailForm"); // 회원가입 페이지로 이동
-    },
-    goUserInfoForm() {
-      this.$router.push("/UserInfoForm"); // 회원가입 페이지로 이동
-    },
-    goMapForm() {
-      this.$router.push("/MapForm"); // 회원가입 페이지로 이동
     },
   },
 };

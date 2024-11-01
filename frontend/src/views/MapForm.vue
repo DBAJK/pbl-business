@@ -1,25 +1,31 @@
 <template>
-  <div class="container">
+  <div :class="{ container: isDetailed }">
     <!-- 검색 조건 그리드 -->
     <div class="search-grid">
       <h2>사업자 검색</h2>
-      <input type="text" v-model="searchQuery" placeholder="사업자명 입력" />
-      <input type="text" v-model="searchQuery" placeholder="사업자 번호 입력" />
-      <input type="text" v-model="searchQuery" placeholder="검색 이름 입력" />
+      <input type="text" v-model="businessName" placeholder="사업자명 입력" />
+      <input type="text" v-model="registrationNumber" placeholder="사업자 번호 입력" />
+      <input type="text" v-model="detailedAddress" placeholder="검색 주소 입력" />
       <button @click="searchBusiness">검색</button>
       <br />
 
-      <a @click="hiddenForm">요약</a>&nbsp;&nbsp;&nbsp;
-      <a @click="showForm">상세보기</a>
+      <!-- 요약/상세보기 버튼 -->
+      <div>
+        <button @click="goUserInfoForm">회원 정보</button>
+        <a v-if="isDetailed" @click="showSummary">요약</a>
+        <a v-else @click="showDetails">상세보기</a>
+      </div>
+      &nbsp;&nbsp;&nbsp;
+      <a @click="logout">logout</a>
     </div>
-    <!-- 사업자 정보 그리드 -->
-    <div class="info-grid">
+
+    <!-- 사업자 정보 그리드 (상세 화면일 때만 표시) -->
+    <div v-if="isDetailed" class="info-grid">
       <h1>사업자 정보</h1>
       <table class="table table-bordered table-hover dt-responsive">
         <thead>
           <tr>
             <th>Index</th>
-            <th>ID</th>
             <th>사업장명</th>
             <th>사업자번호</th>
             <th>사업자 진위여부</th>
@@ -27,26 +33,21 @@
           </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="(business, index) in filteredBusinesses"
-            :key="business.id"
-          >
+          <tr v-for="(business, index) in filteredBusinesses" :key="business.id">
             <td>{{ index + 1 }}</td>
-            <td>{{ business.id }}</td>
-            <td>{{ business.name }}</td>
+            <td>{{ business.businessName }}</td>
             <td>{{ business.registrationNumber }}</td>
             <td>{{ business.status }} <button>상태 확인</button></td>
-            <td>{{ business.address }}</td>
+            <td>{{ business.detailedAddress }}</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <!-- 지도 그리드 -->
-    <div class="map-grid">
+    <div :class="['map-grid', { 'map-centered': !isDetailed }]">
       <h2>지도</h2>
-      <!-- 지도 영역 -->
-      <div id="map" style="width: 100%; height: 800px"></div>
+      <div id="map" :style="mapStyle"></div>
     </div>
   </div>
 </template>
@@ -55,48 +56,46 @@
 export default {
   data() {
     return {
-      searchQuery: "",
-      businesses: [
-        {
-          id: "jgkim",
-          name: "(주)자몽",
-          registrationNumber: "111-11-11111",
-          status: "계속사업자",
-          address: "인천시 서구 ~~~",
-        },
-        // 다른 사업자 데이터를 여기에 추가
-      ],
       map: null,
+      isDetailed: false,
+      searchQuery: "",
+      list:[],
+      filteredBusinesses: [], 
     };
   },
   computed: {
-    filteredBusinesses() {
-      // 검색 조건에 맞는 사업자 정보 필터링
-      return this.businesses.filter((business) =>
-        business.name.includes(this.searchQuery)
-      );
+    mapStyle() {
+      return this.isDetailed
+        ? { width: "100%", height: "600px" }
+        : { width: "80%", height: "800px", margin: "0 auto" };
     },
+    // filteredBusinesses() {
+    //   return this.businesses.filter((business) =>
+    //     business.name.includes(this.searchQuery)
+    //   );
+    // },
   },
   mounted() {
     if (window.kakao && window.kakao.maps) {
       this.loadMap();
     } else {
-      // 이미 카카오맵 API가 로딩되어 있다면 바로 지도를 생성한다.
       this.loadScript();
     }
+    // this.fnGetList();
   },
   methods: {
     searchBusiness() {
+      //검색 버튼 클릭
       console.log("검색 조건:", this.searchQuery);
-      // 검색 로직을 여기에 추가할 수 있습니다.
+      this.fnGetList();
     },
     loadMap() {
-      const container = document.getElementById("map"); // 지도를 담을 영역의 DOM 레퍼런스
+      const container = document.getElementById("map");
       const options = {
-        center: new window.kakao.maps.LatLng(33.450701, 126.570667), // 지도의 중심좌표
-        level: 3, // 지도의 확대 수준
+        center: new window.kakao.maps.LatLng(33.450701, 126.570667),
+        level: 3,
       };
-      this.map = new window.kakao.maps.Map(container, options); // 지도 생성 및 객체 리턴
+      this.map = new window.kakao.maps.Map(container, options);
     },
     loadScript() {
       const script = document.createElement("script");
@@ -105,16 +104,44 @@ export default {
       script.onload = () => window.kakao.maps.load(this.loadMap);
       document.head.appendChild(script);
     },
+    logout() {
+      if (confirm("로그아웃하시겠습니까?")) {
+        this.$router.push("/");
+      }
+    },
+    showSummary() {
+      this.isDetailed = false;
+    },
+    showDetails() {
+      this.isDetailed = true;
+    },
+    async fnGetList(){
+      try{
+        const response = await this.$axios.post('/business/getInfo', {
+          registrationNumber : this.registrationNumber,
+          detailedAddress : this.detailedAddress,
+          businessName : this.businessName
+        });
+        this.filteredBusinesses = response.data; 
+        console.log("사업자 목록:", this.filteredBusinesses);
+      } catch(error){
+        console.error("API 호출 에러:", err.message);
+        alert('데이터를 불러오는 중 오류가 발생했습니다.');
+      }
+    },
+    goUserInfoForm() {
+      this.$router.push("/UserInfoForm"); // 회원가입 페이지로 이동
+    },
   },
 };
 </script>
+
 <style scoped>
 .container {
   display: grid;
   grid-template-columns: 1fr 2fr;
   grid-template-rows: 200px 1fr;
   grid-gap: 10px;
-  padding: 20px;
   height: 100vh;
 }
 
@@ -140,6 +167,11 @@ export default {
   width: 100%;
   height: 100%;
   background-color: #ddd; /* 지도 API가 들어갈 자리 */
+}
+
+
+.map-centered {
+  text-align: center;
 }
 
 table {
