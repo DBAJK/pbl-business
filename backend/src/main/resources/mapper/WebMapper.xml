@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.business.backend.DAO.WebDAO">
+<select id="LoginCheck" parameterType="WebVO" resultType="int">
+    SELECT count(*)
+    FROM USERS
+    WHERE username = #{userName}
+    AND password = #{password}
+</select>
+
+<select id="selectBusinessInfo" parameterType="WebVO" resultType="WebVO">
+    SELECT business_id, business_name, registration_number, verification_status, detailed_address
+    FROM businesses
+    WHERE 1=1
+    <if test='registrationNumber != null and !"".equals(registrationNumber)'>
+        AND registration_number LIKE '%' || #{registrationNumber} || '%'
+    </if>
+    <if test='businessName != null and !"".equals(businessName)'>
+        AND business_name LIKE '%' || #{businessName} || '%'
+    </if>
+    <if test='detailedAddress != null and !"".equals(detailedAddress)'>
+        AND detailed_address LIKE '%' || #{detailedAddress} || '%'
+    </if>
+</select>
+</mapper>

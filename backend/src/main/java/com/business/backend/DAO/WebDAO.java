@@ -1,8 +1,14 @@
 package com.business.backend.DAO;
 
-import lombok.Data;
+import com.business.backend.WebVO.WebVO;
+import org.apache.ibatis.annotations.Mapper;
 
-@Data
-public class WebDAO {
-    private int boardIdx;
+import java.util.List;
+
+@Mapper
+public interface WebDAO {
+    int LoginCheck (WebVO webVO);
+
+    List<WebVO> selectBusinessInfo(WebVO webVO);
+
 }
