@@ -12,7 +12,7 @@
       <div class="form-group">
         <div class="input-form-box">
           <span>아이디 </span
-          ><input type="text" name="uid" v-model="userName" class="form-control" />
+          ><input type="text" name="uid" v-model="userId" class="form-control" />
         </div>
       </div>
       <div class="form-group">
@@ -23,9 +23,7 @@
       </div>
       <button type="submit">Login</button>
       <a @click="goSignupForm">회원가입</a>
-      <a @click="goEmailForm">이메일</a>
-      <a @click="goUserInfoForm">유저 정보</a>
-      <!-- <a @click="goMapForm">지도 화면</a> -->
+      <!-- <a @click="goEmailForm">지도 화면</a> -->
     </form>
     <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
   </div>
@@ -45,24 +43,25 @@ export default {
     async login() {
       try {
         const response = await this.$axios.post('/business/login', {
-          userName: this.userName,
+          userId: this.userId,
           password: this.password
         });
-        if(response.data == 1){
+        if (response.data && response.data.length > 0) {
+          alert(response.data[0].userName + "님 환영합니다.");
           this.$router.push("/MapForm"); // 지도 메인 화면으로 이동
-        }else{
-          alert(this.userName + "에 대한 계정이 없습니다\n 아이디와 비밀번호를 확인해주세요."); 
+        } else {
+          alert(this.userId + "에 대한 계정이 없습니다\n 아이디와 비밀번호를 확인해주세요."); 
+          this.errorMessage = '아이디와 비밀번호를 확인하세요.';
         }
       } catch (error) {
+        console.log(error.response);  // 에러 상세 출력
         this.errorMessage = '아이디와 비밀번호를 확인하세요.';
       }
     },
     goSignupForm() {
       this.$router.push("/SignupForm"); // 회원가입 페이지로 이동
     },
-    goEmailForm() {
-      this.$router.push("/EmailForm"); // 회원가입 페이지로 이동
-    },
+    
   },
 };
 </script>

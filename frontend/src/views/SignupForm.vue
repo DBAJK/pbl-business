@@ -1,19 +1,17 @@
 <template>
   <div class="signup-container">
-    <h1>NEW ACCOUNT</h1>
+    <h1>회원가입</h1>
     <form @submit.prevent="handleSignup">
       <div class="form-group">
-        <!-- <label for="username">ID</label> -->
         <input
-          v-model="username"
+          v-model="userId"
           type="text"
-          id="username"
-          placeholder="Enter username"
+          id="userId"
+          placeholder="Enter Id"
           required
         />
       </div>
       <div class="form-group">
-        <!-- <label for="password">Password</label> -->
         <input
           v-model="password"
           type="password"
@@ -23,32 +21,33 @@
         />
       </div>
       <div class="form-group">
-        <!-- <label for="pNumber">PHONE NUMBER</label> -->
         <input
           v-model="pNumber"
           type="text"
           id="pNumber"
           placeholder="PHONE NUMBER"
+          @input="formatPhoneNumber"
           required
         />
+        <p v-if="formSubmitted && phoneError" class="error">전화번호 형식이 올바르지 않습니다.</p>
       </div>
       <div class="form-group">
-        <!-- <label for="Name">NAME</label> -->
-        <input
-          v-model="name"
-          type="text"
-          id="name"
-          placeholder="Enter NAME"
-          required
-        />
-      </div>
-      <div class="form-group">
-        <!-- <label for="email">EMAIL</label> -->
         <input
           v-model="email"
           type="text"
           id="email"
           placeholder="Enter EMAIL"
+          @input="validateEmail"
+          required
+        />
+        <p v-if="formSubmitted && emailError" class="error">이메일 형식이 올바르지 않습니다.</p>
+      </div>
+      <div class="form-group">
+        <input
+          v-model="userName"
+          type="text"
+          id="text"
+          placeholder="Enter name"
           required
         />
       </div>
@@ -58,7 +57,7 @@
             type="radio"
             name="userType"
             id="business"
-            value="Business"
+            value="사업자"
             v-model="userType"
           />
           <label for="business">사업자</label>
@@ -68,13 +67,13 @@
             type="radio"
             name="userType"
             id="admin"
-            value="Admin"
+            value="관리자"
             v-model="userType"
           />
           <label for="admin">관리자</label>
         </div>
       </div>
-      <button type="submit">Sign Up</button>
+      <button type="submit">회원가입</button>
     </form>
   </div>
 </template>
@@ -84,16 +83,62 @@ export default {
   name: "SignupForm",
   data() {
     return {
-      username: "",
+      userId: "",
       password: "",
+      pNumber: "",
+      email: "",
+      userName: "",
+      userType: "",
+      formSubmitted: false
     };
   },
-  methods: {
-    handleSignup() {
-      alert(`Welcome, ${this.username}!`);
-      // 회원가입 처리 로직 추가 가능
+  computed: {
+    phoneError() {
+      const cleaned = this.pNumber.replace(/\D/g, "");
+      return cleaned.length < 10 || cleaned.length > 11;
     },
+    emailError() {
+      const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+      return !emailPattern.test(this.email);
+    }
   },
+  methods: {
+    async handleSignup() {
+      this.formSubmitted = true;
+
+      if (this.emailError || this.phoneError) {
+        alert("입력 형식에 맞춰 작성해주세요.");
+        return;
+      }
+
+      try {
+        const response = await this.$axios.post('/users/setUserInfo', {
+          userId: this.userId,
+          userName: this.userName,
+          password: this.password,
+          email: this.email,
+          role: this.userType,
+          pNumber: this.pNumber
+        });
+        if(response.data == 1) {
+          alert(this.userName + "에 대한 계정이 생성 완료 되었습니다.");
+          this.$router.push("/");
+        }
+      } catch(error) {
+        alert('계정 생성에 실패했습니다.\n양식에 맞춰 작성해주세요.');
+      }
+    },
+    formatPhoneNumber() {
+      let cleaned = this.pNumber.replace(/\D/g, "");
+      if (cleaned.length <= 3) {
+        this.pNumber = cleaned;
+      } else if (cleaned.length <= 7) {
+        this.pNumber = `${cleaned.slice(0, 3)}-${cleaned.slice(3)}`;
+      } else {
+        this.pNumber = `${cleaned.slice(0, 3)}-${cleaned.slice(3, 7)}-${cleaned.slice(7, 11)}`;
+      }
+    }
+  }
 };
 </script>
 

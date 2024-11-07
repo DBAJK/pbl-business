@@ -1,29 +1,10 @@
 <template>
   <div class="user-info-form">
-    <h1>User 정보</h1>
-    <!-- <form @submit.prevent="handleSubmit">
-      <div>
-        <label for="name">Name:</label>
-        <input type="text" id="name" v-model="user.name" required />
-      </div>
-      <div>
-        <label for="email">Email:</label>
-        <input type="email" id="email" v-model="user.email" required />
-      </div>
-      <div>
-        <label for="age">Age:</label>
-        <input type="number" id="age" v-model="user.age" required />
-      </div>
-      <button type="submit">Submit</button>
-    </form> -->
-    <!-- <div v-if="submitted">
-      <h2>Submitted Information</h2>
-      <p>Name: {{ user.name }}</p>
-      <p>Email: {{ user.email }}</p>
-      <p>Age: {{ user.age }}</p>
-    </div> -->
     <div class="info-grid">
-      <h1>사업자 정보</h1>
+      <div class="header">
+        <h1>User 정보</h1>
+        <button class="back-button" @click="goMap">뒤로가기</button>
+      </div>
       <table class="table table-bordered table-hover dt-responsive">
         <thead>
           <tr>
@@ -31,23 +12,27 @@
             <th>이름</th>
             <th>ID</th>
             <th>이메일</th>
-            <th>사업자 등록번호</th>
             <th>권한</th>
             <th>상태</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(business, index) in filteredBusinesses" :key="business.id">
+          <tr v-for="(user, index) in filteredUsers" :key="user.id">
             <td>{{ index + 1 }}</td>
-            <td>{{ business.businessName }}</td>
-            <td>{{ business.registrationNumber }}</td>
-            <td>{{ business.status }} <button>상태 확인</button></td>
-            <td>{{ business.detailedAddress }}</td>
+            <td>{{ user.userName }}</td>
+            <td>{{ user.userId }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.role }} </td>
+            <td>
+              <select v-model="user.isApproved">
+                <option value="t">승인</option>
+                <option value="f">미승인</option>
+              </select>
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
-
   </div>
 </template>
 
@@ -55,40 +40,83 @@
 export default {
   data() {
     return {
-      user: {
-        name: "",
-        email: "",
-        age: null,
-      },
-      submitted: false,
+      filteredUsers:[]
     };
   },
-  methods: {
-    handleSubmit() {
-      this.submitted = true;
-      console.log("User Info:", this.user);
-      // 여기에 사용자 정보를 서버로 전송하는 로직을 추가할 수 있습니다.
+  mounted(){
+    this.fnGetList();
+  },
+  watch: {
+    filteredUsers: {
+      handler(newUsers) {
+        newUsers.forEach(user => {
+          if (user._originalIsApproved !== undefined && user.isApproved !== user._originalIsApproved) {
+            const isApprovedBoolean = user.isApproved === "t"; // Convert 't' to true, 'f' to false
+            this.updateUser(user, isApprovedBoolean);
+            user._originalIsApproved = user.isApproved; // Update the original value
+          }
+        });
+      },
+      deep: true,  
     },
+  },
+  methods: {
     async fnGetList(){
       try{
-        const response = await this.$axios.post('/business/getUserInfo', {
-          registrationNumber : this.registrationNumber,
-          detailedAddress : this.detailedAddress,
-          businessName : this.businessName
+        const response = await this.$axios.post('/users/getUserInfo', {});
+        this.filteredUsers = response.data.map((user) => {
+          user._originalIsApproved = user.isApproved; // Store the initial state
+          return user;
         });
-        this.filteredBusinesses = response.data; 
-        console.log("사업자 목록:", this.filteredBusinesses);
+        console.log("사업자 목록:", this.filteredUsers);
       } catch(error){
         console.error("API 호출 에러:", err.message);
         alert('데이터를 불러오는 중 오류가 발생했습니다.');
       }
-    },    
-
+    },
+    goMap(){
+      this.$router.push("/MapForm"); // 지도 메인 화면으로 이동
+    },
+    async updateUser(user, isApprovedBool) {
+      try {
+        const isApproved = isApprovedBool ? "t" : "f";
+        const response = await this.$axios.post("/business/updateUser", {
+          userId: user.userId,
+          userName : user.userName,
+          isApproved: isApproved,
+        });
+        if (response.status === 200) {
+          alert(user.userName + "님의 정보가 업데이트되었습니다.");
+        }
+      } catch (error) {
+        console.error("업데이트 중 오류가 발생했습니다:", error);
+      }
+    }
   },
 };
 </script>
 
 <style scoped>
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+}
+
+.back-button {
+  background-color: #42b983;
+  color: white;
+  padding: 10px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  background-color: #0056b3;
+}
+
 .user-info-form {
   max-width: 800px;
   margin: 0 auto;
@@ -152,4 +180,12 @@ button {
 button:hover {
   background-color: #0056b3;
 }
+
+select {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #333; /* 텍스트 색상 */
+}
+
 </style>

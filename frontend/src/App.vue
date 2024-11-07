@@ -1,29 +1,3 @@
-<!-- <template>
-  <img alt="Vue logo" src="./assets/logo.png" />
-  <HelloWorld msg="Welcome to Your Vue.js App" />
-</template>
-
-<script>
-import HelloWorld from "./components/HelloWorld.vue";
-
-export default {
-  name: "App",
-  components: {
-    HelloWorld,
-  },
-};
-</script>
-
-<style>
-#app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-  margin-top: 60px;
-}
-</style> -->
 <template>
   <div id="app">
     <router-view />
@@ -33,7 +7,25 @@ export default {
 <script>
 export default {
   name: "App",
+  created() {
+    this.getSessionInfo();
+  },
+  methods: {
+    async getSessionInfo() {
+      try {
+        const response = await this.$axios.post("/business/getSessionInfo");
+        if (response.data) {
+          this.userId = response.data.userId;
+          this.userName = response.data.userName;
+          this.email = response.data.email;
+        }
+      } catch (error) {
+        console.error("세션 정보 가져오기 오류:", error);
+      }
+    }
+  }
 };
+
 </script>
 
 <style>
