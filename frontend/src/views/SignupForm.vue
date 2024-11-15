@@ -51,19 +51,21 @@
           required
         />
       </div>
-      <div class="form-group radio-group">
+      <div class="radio-group">
         <div class="radio-item">
           <input
+            class="userTypeR"
             type="radio"
             name="userType"
-            id="business"
-            value="사업자"
+            id="user"
+            value="사용자"
             v-model="userType"
           />
-          <label for="business">사업자</label>
+          <label for="user">사용자</label>
         </div>
         <div class="radio-item">
           <input
+            class="userTypeR"
             type="radio"
             name="userType"
             id="admin"
@@ -73,7 +75,9 @@
           <label for="admin">관리자</label>
         </div>
       </div>
-      <button type="submit">회원가입</button>
+      <div class="form-group">
+        <button type="submit">회원가입</button>
+      </div>
     </form>
   </div>
 </template>
@@ -143,6 +147,15 @@ export default {
 </script>
 
 <style scoped>
+.form-group input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  height: 50px;
+  box-sizing: border-box;
+}
+
 .signup-container {
   max-width: 400px;
   margin: 100px auto;
@@ -154,19 +167,22 @@ h1 {
   align-content: start;
 }
 .radio-group {
+  margin: 0 0 10px 0;
   display: flex;
-  justify-content: left;
+  justify-content: flex-start;
+  gap: 10px; 
 }
 
 .radio-item {
-  display: inline-flex; /* 라디오 버튼과 레이블을 가로로 정렬 */
-  align-items: center; /* 수직 중앙 정렬 */
+  display: flex;
+  align-items: center;
+  margin-right: 10px; 
 }
+
 label {
-  margin-left: 5px; /* 레이블과 라디오 버튼 간의 간격 */
   width: 100px;
 }
-input[type="radio" i] {
+input .userTypeR {
   background-color: initial;
   cursor: default;
   appearance: auto;
@@ -184,21 +200,15 @@ label {
   margin-bottom: 5px;
 }
 
-input {
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-}
-
 button {
   width: 100%;
   padding: 10px;
   background-color: #42b983;
   color: white;
-  border: none;
-  border-radius: 5px;
   cursor: pointer;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  box-sizing: border-box;
 }
 
 button:hover {

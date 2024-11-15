@@ -1,29 +1,41 @@
 <template>
-  <div id="app">
-    <router-view />
-  </div>
+  <v-app>
+    <router-view ></router-view>
+  </v-app>
+  <!-- <div v-if="sessionInfo">
+    <p>사용자 ID: {{ sessionInfo.userId }}</p>
+    <p>사용자 이름: {{ sessionInfo.userName }}</p>
+    <p>이메일: {{ sessionInfo.email }}</p>
+  </div> -->
+
 </template>
 
 <script>
+// import { mapGetters } from 'vuex';
+
 export default {
-  name: "App",
-  created() {
-    this.getSessionInfo();
+  name: "App",  
+  data() {
+    return {
+      sessionInfo: null
+    };
   },
-  methods: {
-    async getSessionInfo() {
-      try {
-        const response = await this.$axios.post("/business/getSessionInfo");
-        if (response.data) {
-          this.userId = response.data.userId;
-          this.userName = response.data.userName;
-          this.email = response.data.email;
-        }
-      } catch (error) {
-        console.error("세션 정보 가져오기 오류:", error);
-      }
-    }
-  }
+
+  // computed:{
+  //   ...mapGetters(['getSessionInfo']),
+  //   sessionInfo() {
+  //     return this.getSessionInfo;
+  //   }
+  // },
+  // created() {
+  //   // 컴포넌트가 생성될 때 세션 정보를 가져오는 액션을 호출
+  //   this.sessionInfo = {
+  //     userId: this.$session.get('userId'),
+  //     userName: this.$session.get('userName'),
+  //     email: this.$session.get('email')
+  //   };
+  // }
+
 };
 
 </script>

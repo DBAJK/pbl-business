@@ -48,6 +48,7 @@ export default {
         });
         if (response.data && response.data.length > 0) {
           alert(response.data[0].userName + "님 환영합니다.");
+          this.$store.dispatch('fetchSessionInfo');
           this.$router.push("/MapForm"); // 지도 메인 화면으로 이동
         } else {
           alert(this.userId + "에 대한 계정이 없습니다\n 아이디와 비밀번호를 확인해주세요."); 

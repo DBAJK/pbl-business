@@ -1,29 +1,30 @@
 <template>
-  <div :class="{ container: isDetailed }">
+  <div :class="{ container: true, 'summary-view': !isDetailed}">
     <!-- 검색 조건 그리드 -->
     <div class="search-grid">
       <h2>사업자 검색</h2>
       <input type="text" v-model="businessName" placeholder="사업자명 입력" />
       <input type="text" v-model="registrationNumber" placeholder="사업자 번호 입력" />
       <input type="text" v-model="detailedAddress" placeholder="검색 주소 입력" />
-      <button @click="searchBusiness">검색</button>
-      <br />
-
+      <button @click="searchBusiness">조회</button>
       <!-- 요약/상세보기 버튼 -->
-      <div>
-        <button @click="goUserInfoForm">회원 정보</button>
-        <button v-if="isDetailed" @click="showSummary">요약</button>
-        <button v-else @click="showDetails">상세보기</button>
-        <button @click="goEmailForm">이메일</button>
+      <button v-if="isDetailed" @click="showSummary">요약</button>
+      <button v-else @click="showDetails">상세</button>
+      <div class="userFunc">
+        <a @click="logout">logout</a>
       </div>
-      &nbsp;&nbsp;&nbsp;
-      <a @click="logout">logout</a>
+      <div v-if="sessionInfo && sessionInfo.role == 관리자" class="adFunc">
+      <a @click="goUserInfoForm">회원 정보</a>        
+    </div>
     </div>
 
     <!-- 사업자 정보 그리드 (상세 화면일 때만 표시) -->
     <div v-if="isDetailed" class="info-grid">
       <h1>사업자 정보</h1>
-      <label>폐기물 처리 방법 선택:</label>
+      <div>
+        <label>폐기물 처리 방법 선택:</label> 
+        <button @click="goEmailForm">이메일</button>
+      </div>
       <div>
         <label>
           <input type="radio" v-model="selectedWasteTreatment" value="" /> 전체
@@ -74,6 +75,8 @@
 </template>
 
 <script>
+import { mapState } from 'vuex';
+
 export default {
   data() {
     return {
@@ -92,6 +95,9 @@ export default {
         ? { width: "100%", height: "600px" }
         : { width: "80%", height: "800px", margin: "0 auto" };
     },
+    ...mapState({
+      sessionInfo: state => state.sessionInfo
+    }),
     // filteredBusinesses() {
     //   if (this.selectedWasteTreatment) {
     //     return this.businesses.filter(business => business.processMthCd  === this.selectedWasteTreatment);
@@ -120,8 +126,19 @@ export default {
     goEmailForm() {
       this.$router.push("/EmailForm"); // 이메일 페이지로 이동
     },
-    searchBusiness() { // 검색 버튼 클릭
-      this.fnGetList();
+    async searchBusiness() { // 검색 버튼 클릭
+      try{
+        const response = await this.$axios.post('/business/getInfo', {
+          registrationNumber : this.registrationNumber,
+          detailedAddress : this.detailedAddress,
+          businessName : this.businessName
+        });
+        this.filteredBusinesses = response.data; 
+        console.log("사업자 목록:", this.filteredBusinesses);
+      } catch(error){
+        console.error("API 호출 에러:", err.message);
+        alert('데이터를 불러오는 중 오류가 발생했습니다.');
+      }
     },
     loadMap() { //지도 호출
       const container = document.getElementById("map");
@@ -150,20 +167,6 @@ export default {
         }
       }
     },
-    async fnGetList(){ //사업자 정보 조회
-      try{
-        const response = await this.$axios.post('/business/getInfo', {
-          registrationNumber : this.registrationNumber,
-          detailedAddress : this.detailedAddress,
-          businessName : this.businessName
-        });
-        this.filteredBusinesses = response.data; 
-        console.log("사업자 목록:", this.filteredBusinesses);
-      } catch(error){
-        console.error("API 호출 에러:", err.message);
-        alert('데이터를 불러오는 중 오류가 발생했습니다.');
-      }
-    },
     async seizrSttusBtn(registrationNumber) {
       this.$axios
         .post('https://api.odcloud.kr/api/nts-businessman/v1/status?serviceKey=***REMOVED***', {
@@ -188,15 +191,68 @@ export default {
 <style scoped>
 .container {
   display: grid;
-  grid-template-columns: 3fr 4fr;
-  grid-template-rows: 200px 1fr;
-  grid-gap: 10px;
-  height: 100vh;
+  grid-template-columns: 5fr 4fr;
+}
+.container.summary-view {
+  grid-template-columns: 3fr; /* 요약 보기 시 열 크기 */
 }
 
 .search-grid {
   grid-column: 1 / 3;
-  padding: 15px;
+  margin: 20px auto;
+  text-align: center;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.search-grid h2 {
+  font-size: 1.5em;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.search-grid input[type="text"] {
+  width: 30%;
+  padding: 10px;
+  margin: 10px 5px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  box-sizing: border-box;
+  font-size: 1em;
+  background-color: #fff;
+  transition: border-color 0.3s ease;
+}
+
+.search-grid input[type="text"]:focus {
+  border-color: #42b983;
+  outline: none;
+}
+
+.search-grid button {
+  padding: 10px 20px;
+  margin: 5px;
+  border: none;
+  border-radius: 5px;
+  background-color: #42b983;
+  color: white;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.search-grid button:hover {
+  background-color: #38a169;
+}
+
+.search-grid a {
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+  margin: 5px;
+}
+
+.search-grid a:hover {
+  text-decoration: underline;
 }
 
 .info-grid {
@@ -210,6 +266,7 @@ export default {
   background-color: #fff;
   padding: 15px;
   border: 1px solid #ddd;
+  min-height: 500px; /* 최소 높이 추가 */
 }
 
 .map {
@@ -246,8 +303,9 @@ td {
 }
 
 button {
+  margin: 5px;
   padding: 10px 15px;
-  background-color: #007bff;
+  background-color: #42b983;
   color: white;
   border: none;
   border-radius: 5px;
