@@ -6,9 +6,12 @@ import com.business.backend.WebVO.WebVO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 public class UserController {
@@ -19,7 +22,7 @@ public class UserController {
     private EmailService emailService;
 
     @RequestMapping(value="/business/login", method =RequestMethod.POST)
-    public List<WebVO> login(@RequestBody WebVO vo, HttpServletRequest request) {
+    public ResponseEntity<String> login(@RequestBody WebVO vo, HttpServletRequest request) {
         HttpSession session = request.getSession();
         List<WebVO> LoginInfo = webService.LoginCheck(vo);
         if (LoginInfo != null && !LoginInfo.isEmpty()) {
@@ -29,8 +32,26 @@ public class UserController {
             session.setAttribute("email", userInfo.getEmail());
             session.setAttribute("userRole", userInfo.getRole());
             session.setAttribute("userSeq", userInfo.getUserSeq());
+            return ResponseEntity.ok("로그인 성공");
+        }else{
+            return ResponseEntity.status(401).body("로그인 실패");
+
         }
-        return LoginInfo;
+    }
+
+    @RequestMapping("/business/getSessionInfo")
+    public ResponseEntity<Object> getSessionInfo(WebVO vo, HttpSession session) {
+        String userId = (String) session.getAttribute("userId");
+        if (userId != null) {
+            vo.setUserId(userId);
+            vo.setUserName((String) session.getAttribute("userName"));
+            vo.setEmail((String) session.getAttribute("email"));
+            vo.setRole((String) session.getAttribute("role"));
+
+            return ResponseEntity.ok(vo);
+        }else{
+            return ResponseEntity.status(401).body("세션 정보 없음");
+        }
     }
 
     @PostMapping("/users/logout")
