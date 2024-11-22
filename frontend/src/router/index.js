@@ -3,7 +3,7 @@ import LoginForm from "@/views/LoginForm.vue";
 import SignupForm from "@/views/SignupForm.vue";
 import EmailForm from "@/views/EmailForm.vue";
 import UserInfoForm from "@/views/UserInfoForm.vue";
-import MapForm from "@/views/MapForm.vue";
+import MainForm from "@/views/MainForm.vue";
 
 const routes = [
   {
@@ -27,9 +27,9 @@ const routes = [
     component: UserInfoForm,
   },
   {
-    path: "/MapForm",
-    name: "MapForm",
-    component: MapForm,
+    path: "/MainForm",
+    name: "MainForm",
+    component: MainForm,
   },
 ];
 

@@ -12,6 +12,7 @@
 
 <script>
 // import { mapGetters } from 'vuex';
+import "@/assets/style/global.css"; // CSS 파일 import
 
 export default {
   name: "App",  

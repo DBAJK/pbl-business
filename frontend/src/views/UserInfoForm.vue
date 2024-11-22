@@ -75,7 +75,7 @@ export default {
       }
     },
     goMap(){
-      this.$router.push("/MapForm"); // 지도 메인 화면으로 이동
+      this.$router.push("/MainForm"); // 지도 메인 화면으로 이동
     },
     async updateUser(user, isApprovedBool) {
       try {
