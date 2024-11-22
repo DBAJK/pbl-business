@@ -19,7 +19,12 @@ public class WebService {
     }
 
     public List<WebVO> selectBusinessInfo(WebVO vo){
+        //int offset = (page - 1) * itemsPerPage;
         return webDAO.selectBusinessInfo(vo);
+    }
+
+    public int countTotalBusinesses(WebVO vo) {
+        return webDAO.countTotalBusinesses(vo); // 총 데이터 개수를 반환하는 메서드
     }
 
     public List<WebVO> getUserInfo(WebVO vo){
@@ -33,5 +38,9 @@ public class WebService {
 
     public int updateUserInfo(WebVO vo){
         return webDAO.updateUserInfo(vo);
+    }
+
+    public int updateBussinessStatus(WebVO vo){
+        return webDAO.updateBussinessStatus(vo);
     }
 }

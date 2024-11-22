@@ -30,6 +30,7 @@ public class WebVO {
     private String verificationStatus;
     private String detailedAddress;
     private String processMthCd;
+    private int total;
 
     // 이메일 내용
     private String emailReceiver;

@@ -10,7 +10,9 @@ import java.util.List;
 public interface WebDAO {
     List<WebVO> LoginCheck (WebVO webVO);
 
-    List<WebVO> selectBusinessInfo(WebVO webVO);
+    List<WebVO> selectBusinessInfo(WebVO vo);
+
+    int countTotalBusinesses(WebVO webVO);
 
     List<WebVO> getUserInfo(WebVO webVO);
 
@@ -20,4 +22,5 @@ public interface WebDAO {
 
     int updateUserInfo(WebVO webVO);
 
+    int updateBussinessStatus(WebVO webVO);
 }

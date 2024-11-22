@@ -10,7 +10,33 @@
     </select>
 
     <select id="selectBusinessInfo" parameterType="WebVO" resultType="WebVO">
-        SELECT business_id, business_name, registration_number, verification_status, detailed_address, process_mth_cd
+        SELECT *
+        FROM (
+            SELECT
+                ROW_NUMBER() OVER (ORDER BY business_id) AS rownum,
+                business_id,
+                business_name,
+                registration_number,
+                verification_status,
+                detailed_address,
+                process_mth_cd
+            FROM businesses
+            WHERE 1=1
+            <if test='registrationNumber != null and !"".equals(registrationNumber)'>
+                AND registration_number LIKE '%' || #{registrationNumber} || '%'
+            </if>
+            <if test='businessName != null and !"".equals(businessName)'>
+                AND business_name LIKE '%' || #{businessName} || '%'
+            </if>
+            <if test='detailedAddress != null and !"".equals(detailedAddress)'>
+                AND detailed_address LIKE '%' || #{detailedAddress} || '%'
+            </if>
+        ) t
+        WHERE ROWNUM <![CDATA[<=]]> #{total}
+    </select>
+
+    <select id="countTotalBusinesses" parameterType="WebVO" resultType="int">
+        SELECT count(*)
         FROM businesses
         WHERE 1=1
         <if test='registrationNumber != null and !"".equals(registrationNumber)'>
@@ -23,6 +49,7 @@
             AND detailed_address LIKE '%' || #{detailedAddress} || '%'
         </if>
     </select>
+
 
     <select id="getUserInfo" parameterType="WebVO" resultType="WebVO">
         SELECT user_id, username, email, role, is_approved
@@ -47,4 +74,12 @@
         WHERE user_id = #{userId}
         AND username = #{userName}
     </update>
+
+    <update id="updateBussinessStatus" parameterType="WebVO">
+        UPDATE businesses
+        SET verification_status = #{verificationStatus}
+            , updated_at = CURRENT_TIMESTAMP
+        WHERE registration_number = #{registrationNumber}
+    </update>
+
 </mapper>

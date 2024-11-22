@@ -64,8 +64,17 @@ public class UserController {
     }
 
     @RequestMapping(value="/business/getInfo", method =RequestMethod.POST)
-    public List<WebVO> getBusinessInfo(@RequestBody WebVO vo) {
-        return webService.selectBusinessInfo(vo);
+    public Map<String, Object> getBusinessInfo(@RequestBody WebVO vo) {
+        int total = webService.countTotalBusinesses(vo);
+        vo.setTotal(total);
+
+        List<WebVO> businesses = webService.selectBusinessInfo(vo); // 페이징 처리된 데이터 조회
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("businesses", businesses); // 조회 결과
+        response.put("total", vo.getTotal()); // 총 개수 포함
+
+        return response;
     }
 
     @RequestMapping(value="/users/getUserInfo", method =RequestMethod.POST)
@@ -90,5 +99,11 @@ public class UserController {
     public int updateUserInfo(@RequestBody WebVO vo) {
         vo.setIsApproved(vo.getIsApproved());
         return webService.updateUserInfo(vo);
+    }
+
+    @RequestMapping(value= "/business/bSttCdUp", method =RequestMethod.POST)
+    public int updateBussinessStatus(@RequestBody WebVO vo) {
+        // WebVO 객체에 데이터 설정
+        return webService.updateBussinessStatus(vo);
     }
 }
