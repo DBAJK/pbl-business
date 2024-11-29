@@ -20,7 +20,6 @@ export default {
                 : { width: "80%", height: "800px", margin: "0 auto" };
         },
         paginatedBusinesses() {
-            console.log(this.businesses);
             const startIndex = (this.$store.state.currentPage - 1) * this.$store.state.itemsPerPage;
             const endIndex = startIndex + this.$store.state.itemsPerPage;
             return this.businesses.slice(startIndex, endIndex);
@@ -36,7 +35,6 @@ export default {
     //     },
     // },
     mounted() {
-        console.log("받은 사업자 목록:", this.paginatedBusinesses); // MapComponent로 전달된 businesses 배열 확인
         if (window.kakao && window.kakao.maps) {
             window.kakao.maps.load(() => {
                 this.loadMap(); // 카카오맵 로딩 후 loadMap 실행
@@ -65,32 +63,59 @@ export default {
             script.onload = () => window.kakao.maps.load(this.loadMap);
             document.head.appendChild(script);
         },
+
         addMarkers() {
             const geocoder = new window.kakao.maps.services.Geocoder();
             this.businesses.forEach(business => {
                 if (business.detailedAddress) {
                     geocoder.addressSearch(business.detailedAddress, (result, status) => {
-                    // 정상적으로 검색이 완료되면
                         if (status === window.kakao.maps.services.Status.OK) {
                             const coords = new window.kakao.maps.LatLng(result[0].y, result[0].x);
+                            let markerImageSrc = '';
+                            let businessSta = '';
+                            switch (business.verificationStatus) {
+                                case '01':
+                                    markerImageSrc = require('@/assets/image/opening.png');
+                                    businessSta = "계속사업자";
+                                    break;
+                                case '02':
+                                    markerImageSrc = require('@/assets/image/closing.png');
+                                    businessSta = "휴업자";
+                                    break;
+                                case '03':
+                                    markerImageSrc = require('@/assets/image/closedDown.png');
+                                    businessSta = "폐업자";
+                                    break;
+                                default:
+                                    markerImageSrc = require('@/assets/image/opening.png'); 
+                                    break;
+                            }
+                            const markerImage = new window.kakao.maps.MarkerImage(markerImageSrc, new window.kakao.maps.Size(30, 30));
 
-                            // 마커 추가
                             const marker = new window.kakao.maps.Marker({
                                 map: this.map,
                                 position: coords,
+                                image: markerImage,
                             });
-
-                            // 인포윈도우 생성
                             const infowindow = new window.kakao.maps.InfoWindow({
-                                content: `<div style="padding:5px;">${business.businessName}</div>`,
+                                content: `<div style="padding:5px;">
+                                                <p>사업장명 : ${business.businessName}</p>
+                                                <p>사업자 진위여부 :  ${businessSta}</p>
+                                                <button id="closeInfoWindow" style="margin-top: 5px; padding: 5px 10px; background-color: #007bff; color: #fff; border: none; border-radius: 3px; cursor: pointer;">확인</button>
+                                            </div>`,
                             });
 
-                            // 마커 클릭 시 인포윈도우 열기
                             window.kakao.maps.event.addListener(marker, 'click', () => {
                                 infowindow.open(this.map, marker);
+                                setTimeout(() => {
+                                    const closeButton = document.getElementById("closeInfoWindow");
+                                    if (closeButton) {
+                                        closeButton.onclick = () => infowindow.close();
+                                    }
+                                }, 0);
                             });
 
-                            // 마커 지도에 표시
+                            // Add marker to the map
                             marker.setMap(this.map);
                         }
                     });

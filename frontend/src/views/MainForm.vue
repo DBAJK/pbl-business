@@ -62,6 +62,7 @@
         <div class="total-count">
           사업자 : {{ totalBusinesses }}
         </div>
+        <button @click="saveBusinesses">저장</button>
       </div>
 
       <table class="table table-bordered table-hover dt-responsive">
@@ -134,7 +135,11 @@
     </div>
 
     <!-- 지도 그리드 -->
-    <MapComponent :businesses="paginatedBusinesses" :isDetailed="true" />
+    <div>
+      <button @click="prevPage" :disabled="currentPage === 1">Previous</button>
+      <button @click="nextPage" :disabled="currentPage === totalPages">Next</button>
+      <MapComponent :businesses="paginatedBusinesses" :isDetailed="true" />
+    </div>
   </div>
 </template>
 
@@ -268,13 +273,62 @@ export default {
         const verificationStatus = businessData.b_stt_cd;
         if (verificationStatus) {
           // Spring 컨트롤러로 전달
-          console.log(verificationStatus +" , " + registrationNumber);
           await this.$axios.post('/business/bSttCdUp', { verificationStatus, registrationNumber });
           alert('사업자 진위여부가 확인되었습니다!');
         }
       } catch (error) {
         console.error('API 호출 에러:', error.message);
         alert('상태 확인 중 오류가 발생했습니다.');
+      }
+    },
+    // 새로운 저장 메서드
+    async saveBusinesses() {
+      if (this.filteredBusinesses.length === 0) {
+        alert("저장할 사업장이 없습니다.");
+        return;
+      } 
+
+      try {
+        // const payload = this.filteredBusinesses.filter((business) => business.isEditable).map((business) => ({
+        //   businessName: filteredBusinesses.business.businessName
+        //   business.businessName,
+        //   registrationNumber: business.registrationNumber,
+        //   detailedAddress: business.detailedAddress,
+        //   processMthCd: business.processMthCd,
+        // }));
+        // console.log("Payload to send:", JSON.stringify(payload));
+
+        const response = await this.$axios.post("/business/insertBusinessWste",  {
+          businessName: filteredBusinesses.business.businessName,
+          // business.businessName,
+          registrationNumber: filteredBusinesses.business.registrationNumber,
+          detailedAddress: filteredBusinesses.business.detailedAddress,
+          processMthCd: filteredBusinesses.business.processMthCd,
+        });
+        console.log(response.data);
+        if (response.data.success) {
+          alert("사업장이 성공적으로 저장되었습니다!");
+          // 저장된 후, 비편집 상태로 전환
+          this.filteredBusinesses = this.filteredBusinesses.map((business) => ({
+            ...business,
+            isEditable: false,
+          }));
+        } else {
+          alert("저장에 실패했습니다.");
+        }
+      } catch (error) {
+        console.error("저장 중 오류:", error.message);
+        alert("사업장 저장 중 오류가 발생했습니다.");
+      }
+    },
+    nextPage() {
+      if (this.currentPage < this.totalPages) {
+        this.currentPage += 1;
+      }
+    },
+    prevPage() {
+      if (this.currentPage > 1) {
+        this.currentPage -= 1;
       }
     },
   },
