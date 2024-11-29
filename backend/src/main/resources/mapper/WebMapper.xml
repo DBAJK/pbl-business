@@ -13,26 +13,30 @@
         SELECT *
         FROM (
             SELECT
-                ROW_NUMBER() OVER (ORDER BY business_id) AS rownum,
-                business_id,
-                business_name,
-                registration_number,
-                verification_status,
-                detailed_address,
-                process_mth_cd
-            FROM businesses
+                ROW_NUMBER() OVER (ORDER BY b.business_id) AS rownum,
+                b.business_id,
+                b.business_name,
+                b.registration_number,
+                b.verification_status,
+                b.detailed_address,
+<!--                &#45;&#45; process_mth_cd 값을 집계하여 하나로 결합-->
+<!--                STRING_AGG(w.process_mth_cd, ', ') AS -->
+                w.process_mth_cd
+            FROM businesses b
+                LEFT JOIN business_wste w ON b.business_id = w.business_id
             WHERE 1=1
             <if test='registrationNumber != null and !"".equals(registrationNumber)'>
-                AND registration_number LIKE '%' || #{registrationNumber} || '%'
+                AND b.registration_number LIKE '%' || #{registrationNumber} || '%'
             </if>
             <if test='businessName != null and !"".equals(businessName)'>
-                AND business_name LIKE '%' || #{businessName} || '%'
+                AND b.business_name LIKE '%' || #{businessName} || '%'
             </if>
             <if test='detailedAddress != null and !"".equals(detailedAddress)'>
-                AND detailed_address LIKE '%' || #{detailedAddress} || '%'
+                AND b.detailed_address LIKE '%' || #{detailedAddress} || '%'
             </if>
+            GROUP BY b.business_id, b.business_name, b.registration_number, b.verification_status, b.detailed_address, w.process_mth_cd
         ) t
-        WHERE ROWNUM <![CDATA[<=]]> #{total}
+        WHERE rownum <![CDATA[<=]]> #{total}
     </select>
 
     <select id="countTotalBusinesses" parameterType="WebVO" resultType="int">
@@ -81,5 +85,10 @@
             , updated_at = CURRENT_TIMESTAMP
         WHERE registration_number = #{registrationNumber}
     </update>
+
+    <insert id="insertBusinessWste" parameterType="WebVO">
+        INSERT INTO businesses_wste(business_id, business_name, registration_number, process_mth_cd)
+        VALUES (#{businessId}, #{businessName}, #{registrationNumber}, #{processMthCd})
+    </insert>
 
 </mapper>

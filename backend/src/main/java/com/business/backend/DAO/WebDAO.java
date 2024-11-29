@@ -23,4 +23,6 @@ public interface WebDAO {
     int updateUserInfo(WebVO webVO);
 
     int updateBussinessStatus(WebVO webVO);
+
+    int insertBusinessWste(WebVO webVO);
 }

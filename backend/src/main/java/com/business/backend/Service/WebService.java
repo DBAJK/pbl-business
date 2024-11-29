@@ -43,4 +43,9 @@ public class WebService {
     public int updateBussinessStatus(WebVO vo){
         return webDAO.updateBussinessStatus(vo);
     }
+
+    public int insertBusinessWste(WebVO vo) {
+        return webDAO.insertBusinessWste(vo);
+    }
+
 }

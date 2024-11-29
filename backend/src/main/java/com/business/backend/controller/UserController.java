@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.thymeleaf.web.IWebApplication;
 
 import java.util.HashMap;
 import java.util.List;
@@ -105,5 +106,10 @@ public class UserController {
     public int updateBussinessStatus(@RequestBody WebVO vo) {
         // WebVO 객체에 데이터 설정
         return webService.updateBussinessStatus(vo);
+    }
+
+    @RequestMapping(value = "/business/insertBusinessWste", method =RequestMethod.POST)
+    public int saveBusinesses(@RequestBody WebVO vo) {
+        return webService.insertBusinessWste(vo);
     }
 }
