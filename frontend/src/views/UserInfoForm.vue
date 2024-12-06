@@ -70,7 +70,7 @@ export default {
         });
         console.log("사업자 목록:", this.filteredUsers);
       } catch(error){
-        console.error("API 호출 에러:", err.message);
+        console.error("API 호출 에러:", error.message);
         alert('데이터를 불러오는 중 오류가 발생했습니다.');
       }
     },

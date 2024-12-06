@@ -2,43 +2,69 @@
   <v-app>
     <router-view ></router-view>
   </v-app>
-  <!-- <div v-if="sessionInfo">
-    <p>사용자 ID: {{ sessionInfo.userId }}</p>
-    <p>사용자 이름: {{ sessionInfo.userName }}</p>
-    <p>이메일: {{ sessionInfo.email }}</p>
-  </div> -->
-
 </template>
 
 <script>
-// import { mapGetters } from 'vuex';
 import "@/assets/style/global.css"; // CSS 파일 import
+import api from './utils/api';
+import { provide, ref, onMounted } from 'vue';
 
 export default {
   name: "App",  
-  data() {
+  // created() {
+  //   this.fetchSessionInfo();
+  // },
+  setup() {
+    // 세션 정보를 저장할 ref 생성
+    const isLoggedIn = ref(false);
+    const userName = ref(null);
+    const role = ref(null);
+
+    // 세션 정보 가져오는 함수
+    const fetchSessionInfo = async () => {
+      try {
+        const response = await api.get('/business/getSessionInfo');
+        const sessionData = response.data;
+
+        // 세션 정보 저장
+        isLoggedIn.value = true;
+        userName.value = sessionData.userName;
+        role.value = sessionData.role;
+        console.log(role);
+      } catch (error) {
+        console.error('세션 정보를 가져오는 데 실패했습니다:', error.response?.data || error);
+        clearSession();
+      }
+    };
+
+    // 세션 정보 초기화
+    const clearSession = () => {
+      isLoggedIn.value = false;
+      userName.value = null;
+      role.value = null;
+    };
+
+    // 컴포넌트가 마운트될 때 세션 정보 가져오기
+    onMounted(() => {
+      fetchSessionInfo();
+    });
+
+    // sessionInfo를 하위 컴포넌트에 제공
+    provide('sessionInfo', {
+      isLoggedIn,
+      userName,
+      role,
+    });
+
     return {
-      sessionInfo: null
+      isLoggedIn,
+      userName,
+      role,
+      fetchSessionInfo,
+      clearSession,
     };
   },
-
-  // computed:{
-  //   ...mapGetters(['getSessionInfo']),
-  //   sessionInfo() {
-  //     return this.getSessionInfo;
-  //   }
-  // },
-  // created() {
-  //   // 컴포넌트가 생성될 때 세션 정보를 가져오는 액션을 호출
-  //   this.sessionInfo = {
-  //     userId: this.$session.get('userId'),
-  //     userName: this.$session.get('userName'),
-  //     email: this.$session.get('email')
-  //   };
-  // }
-
 };
-
 </script>
 
 <style>

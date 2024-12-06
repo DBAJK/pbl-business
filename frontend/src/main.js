@@ -2,12 +2,14 @@ import { createApp } from "vue";
 import App from "./App.vue";
 import router from "./router";
 import axios from 'axios';
-import store from './store'; 
-// import VueSession from 'vue-session'
+
+
+// 스케줄러 설정
+// require('./utils/scheduler');
 
 const app = createApp(App);
 
 // app.config.globalProperties.$session = VueSession; .use(VueSession)
 app.config.globalProperties.$axios = axios;
-app.use(router).use(store)
+app.use(router)
 .mount('#app');

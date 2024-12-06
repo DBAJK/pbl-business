@@ -1,4 +1,8 @@
 <template>
+  <div>
+    <p>환영합니다, {{ sessionInfo.userName }}님!</p>
+    <a v-if="sessionInfo.role._value === '관리자'" @click="goUserInfoForm">사용자 정보</a>
+  </div>
   <div class="main-grid" :class="{ container: true, 'summary-view': !isDetailed }">
     <!-- 검색 조건 그리드 -->
     <div class="search-grid">
@@ -12,9 +16,9 @@
         <a v-else @click="showDetails">상세</a>
         <a @click="logout">logout</a>
       </div>
-      <div v-if="sessionInfo && sessionInfo.role == '관리자'" class="adFunc">
+      <!-- <div v-if="sessionInfo && sessionInfo.role == '관리자'" class="adFunc">
         <a @click="goUserInfoForm">회원 정보</a>
-      </div>
+      </div> -->
     </div>
 
     <!-- 사업자 정보 그리드 (상세 화면일 때만 표시) -->
@@ -27,19 +31,19 @@
       </div>
       <div>
         <label>
-          <input type="radio" v-model="selectedWasteTreatment" value="" /> 전체
+          <input type="radio" v-model="selectedWasteTreatment" value=""/> 전체
         </label>
         <label>
-          <input type="radio" v-model="selectedWasteTreatment" value="301001" /> 소각
+          <input type="radio" v-model="selectedWasteTreatment" value="301001"/> 소각
         </label>
         <label>
-          <input type="radio" v-model="selectedWasteTreatment" value="301002" /> 매립
+          <input type="radio" v-model="selectedWasteTreatment" value="301002"/> 매립
         </label>
         <label>
-          <input type="radio" v-model="selectedWasteTreatment" value="301003" /> 재활용
+          <input type="radio" v-model="selectedWasteTreatment" value="301003"/> 재활용
         </label>
         <label>
-          <input type="radio" v-model="selectedWasteTreatment" value="301004" /> 기타
+          <input type="radio" v-model="selectedWasteTreatment" value="301004"/> 기타
         </label>
       </div>
       <div class="pagination-container">
@@ -106,8 +110,7 @@
               <button
                 v-if="!business.isEditable"
                 @click="seizrSttusBtn(business.registrationNumber)"
-              >
-                상태 확인
+              > 확인
               </button>
             </td>
             <td>
@@ -135,22 +138,20 @@
     </div>
 
     <!-- 지도 그리드 -->
-    <div>
-      <button @click="prevPage" :disabled="currentPage === 1">Previous</button>
-      <button @click="nextPage" :disabled="currentPage === totalPages">Next</button>
-      <MapComponent :businesses="paginatedBusinesses" :isDetailed="true" />
-    </div>
+    <MapComponent :businesses="paginatedBusinesses" :isDetailed="true" />
   </div>
 </template>
 
 <script>
-import { mapState } from "vuex";
 import MapComponent from "@/components/MapComponent.vue";
+import { inject } from 'vue';
 
 export default {
   components: {
     MapComponent,
   },
+  name:"MainForm",
+  inject: ['sessionInfo'],
   data() {
     return {
       isDetailed: false,
@@ -168,20 +169,45 @@ export default {
       currentPage: 1,
       itemsPerPage: 20,
       pageGroupSize: 10, // 그룹당 페이지 수
+      userId: "",
     };
   },
+  setup() {
+    // App.vue에서 제공한 sessionInfo를 inject로 가져오기
+    const sessionInfo = inject('sessionInfo');
+    return { sessionInfo };
+  },
+
+  // created() {
+  //   // 페이지 로드 시 세션 값 가져오기
+  //   this.userId = sessionStorage.getItem("userId");
+  //   if (!this.userId) {
+  //     alert("로그인이 필요합니다.");
+  //     this.$router.push("/login"); // 로그인 화면으로 리다이렉트
+  //   }
+  // },
   computed: {
-    ...mapState({
-      sessionInfo: (state) => state.sessionInfo,
-    }),
     totalBusinesses() {
       return this.filteredBusinesses.length;
     },
     paginatedBusinesses() {
+      const businesses = this.filteredBusinesses || [];
+      
+
+      // 2. 필터링 로직
+      const filteredBusinesses = this.selectedWasteTreatment
+        ? businesses.filter(
+            (business) => business.processMthCd === this.selectedWasteTreatment
+          )
+        : businesses;
+
+      // 3. 페이지네이션 적용
       const startIndex = (this.currentPage - 1) * this.itemsPerPage;
       const endIndex = startIndex + this.itemsPerPage;
-      return this.filteredBusinesses.slice(startIndex, endIndex);
+
+      return filteredBusinesses.slice(startIndex, endIndex);
     },
+    
     totalPages() {
       return Math.ceil(this.totalBusinesses / this.itemsPerPage);
     },
@@ -201,12 +227,6 @@ export default {
   },
   mounted() {
     this.searchBusiness();
-    // {
-    //   this.paginatedBusinesses = this.businesses.slice(
-    //     (this.currentPage - 1) * this.itemsPerPage,
-    //     this.currentPage * this.itemsPerPage
-    //   );
-    // }
   },
   methods: {
     showSummary() {
@@ -221,7 +241,7 @@ export default {
     goEmailForm() {
       this.$router.push("/EmailForm");
     },
-    upCmpy() {
+    upCmpy() { // 사업장 추가 버튼 클릭시 행 추가
       this.filteredBusinesses.unshift({
         businessName: "",
         registrationNumber: "",
@@ -231,7 +251,7 @@ export default {
         isEditable: true,
       });
     },
-    async searchBusiness() {
+    async searchBusiness() { // 사업자 검색 메서드
       try {
         const response = await this.$axios.post("/business/getInfo", {
           registrationNumber: this.registrationNumber,
@@ -244,19 +264,20 @@ export default {
         alert("데이터를 불러오는 중 오류가 발생했습니다.");
       }
     },
-    changePage(page) {
+    changePage(page) { // 페이지 변경 메서드
       if (page > 0 && page <= this.totalPages) {
         this.currentPage = page;
       }
     },
-    changeGroup(direction) {
+    changeGroup(direction) { //이전, 다음 버튼에 대한 페이지 그룹 전환 메서드
       if (direction === -1 && this.currentGroupStart > 1) {
         this.currentPage = this.currentGroupStart - 1;
       } else if (direction === 1 && this.currentGroupEnd < this.totalPages) {
         this.currentPage = this.currentGroupEnd + 1;
       }
     },
-    async seizrSttusBtn(registrationNumber) {
+
+    async seizrSttusBtn(registrationNumber) { // 사업장 저장 메서드
       try{
         const response = await this.$axios
           .post('https://api.odcloud.kr/api/nts-businessman/v1/status?serviceKey=***REMOVED***', {
@@ -281,54 +302,50 @@ export default {
         alert('상태 확인 중 오류가 발생했습니다.');
       }
     },
-    // 새로운 저장 메서드
-    async saveBusinesses() {
-      if (this.filteredBusinesses.length === 0) {
+
+    
+    async saveBusinesses() { // 새로운 저장 메서드
+      const editableBusinesses = this.filteredBusinesses.filter((business) => business.isEditable);
+
+      if (editableBusinesses.length === 0) {
         alert("저장할 사업장이 없습니다.");
         return;
-      } 
+      }
 
-      try {
-        // const payload = this.filteredBusinesses.filter((business) => business.isEditable).map((business) => ({
-        //   businessName: filteredBusinesses.business.businessName
-        //   business.businessName,
-        //   registrationNumber: business.registrationNumber,
-        //   detailedAddress: business.detailedAddress,
-        //   processMthCd: business.processMthCd,
-        // }));
-        // console.log("Payload to send:", JSON.stringify(payload));
-
-        const response = await this.$axios.post("/business/insertBusinessWste",  {
-          businessName: filteredBusinesses.business.businessName,
-          // business.businessName,
-          registrationNumber: filteredBusinesses.business.registrationNumber,
-          detailedAddress: filteredBusinesses.business.detailedAddress,
-          processMthCd: filteredBusinesses.business.processMthCd,
+      for (const business of editableBusinesses) {
+        try {
+          const response = await this.$axios.post("/business/insertBusinessWste", {
+            businessName: business.businessName,
+            registrationNumber: business.registrationNumber,
+            detailedAddress: business.detailedAddress,
+            processMthCd: business.processMthCd,
+          },{
+          headers: {
+            "Content-Type": "application/json", // 명시적으로 Content-Type 설정
+          },
         });
-        console.log(response.data);
-        if (response.data.success) {
-          alert("사업장이 성공적으로 저장되었습니다!");
-          // 저장된 후, 비편집 상태로 전환
-          this.filteredBusinesses = this.filteredBusinesses.map((business) => ({
-            ...business,
-            isEditable: false,
-          }));
-        } else {
-          alert("저장에 실패했습니다.");
+          if (response.data == 1) {
+            alert(`${business.businessName} 사업장 정보를 저장하였습니다.`);
+            business.isEditable = false; // 저장 성공 시 비편집 상태로 변경
+          } else {
+            alert(`${business.businessName}은 폐기물 처리 사업장이 아닙니다\n사업장 정보를 정확히 입력해주세요.`);
+          }
+        } catch (error) {
+          console.error(`사업장 ${business.businessName} 저장 중 오류:`, error.message);
         }
-      } catch (error) {
-        console.error("저장 중 오류:", error.message);
-        alert("사업장 저장 중 오류가 발생했습니다.");
       }
     },
-    nextPage() {
-      if (this.currentPage < this.totalPages) {
-        this.currentPage += 1;
-      }
-    },
-    prevPage() {
-      if (this.currentPage > 1) {
-        this.currentPage -= 1;
+
+    async logout(){ // 로그아웃 
+      if (confirm("로그아웃하시겠습니까?")) {
+        try{
+          const response = await this.$axios.post('/users/logout');
+          if(response.data == 1){
+            this.$router.push("/");
+          }
+        } catch(error){
+          console.error("관리자에게 문의하세요.");
+        }
       }
     },
   },

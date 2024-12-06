@@ -50,8 +50,8 @@ export default {
   },
   methods: {
     async sendEmail() {
-      try {
-        const response = await this.$axios.post("/business/sendEmail", {
+      try { 
+        const response = await this.$axios.post("/business/sendEmail", { //eslint-disable-line no-unused-vars
           emailReceiver: this.emailReceiver,
           subject: this.subject,
           body: this.body,
