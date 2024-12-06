@@ -6,6 +6,11 @@ import org.apache.catalina.User;
 import org.springframework.beans.factory.annotation.*;
 import org.springframework.stereotype.Service;
 
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 
 @Service
@@ -14,13 +19,19 @@ public class WebService {
     private WebDAO webDAO;
 
     public List<WebVO> LoginCheck(WebVO vo) {
-        // 여기서 실제 인증 로직을 수행합니다. 예시로, 하드코딩된 값과 비교하는 코드
+        String encryptedPassword = encryptPassword(vo.getPassword());
+        vo.setPassword(encryptedPassword);
+
         return webDAO.LoginCheck(vo);
     }
 
     public List<WebVO> selectBusinessInfo(WebVO vo){
         //int offset = (page - 1) * itemsPerPage;
         return webDAO.selectBusinessInfo(vo);
+    }
+
+    public List<WebVO> selectRegistNumAll(){
+        return webDAO.selectRegistNumAll();
     }
 
     public int countTotalBusinesses(WebVO vo) {
@@ -32,8 +43,27 @@ public class WebService {
     }
 
     public int insertUserInfo(WebVO vo){
-        int num = webDAO.insertUserInfo(vo);
-        return num;
+        // 비밀번호 암호화
+        String encryptedPassword = encryptPassword(vo.getPassword());
+        vo.setPassword(encryptedPassword);
+
+        // DB 저장
+        return webDAO.insertUserInfo(vo);
+    }
+    // 비밀번호 암호화
+    private String encryptPassword(String password) {
+        try {
+            // SHA-256 해시 생성
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+
+            // 비밀번호만을 암호화
+            byte[] hashedPassword = md.digest(password.getBytes());
+
+            // Base64로 인코딩하여 문자열 반환
+            return Base64.getEncoder().encodeToString(hashedPassword);
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("SHA-256 algorithm not found", e);
+        }
     }
 
     public int updateUserInfo(WebVO vo){
@@ -48,4 +78,7 @@ public class WebService {
         return webDAO.insertBusinessWste(vo);
     }
 
+    public int getBusinessId(WebVO vo){
+        return webDAO.getBusinessId(vo);
+    }
 }

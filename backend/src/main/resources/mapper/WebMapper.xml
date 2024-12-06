@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.business.backend.DAO.WebDAO">
     <select id="LoginCheck" parameterType="WebVO" resultType="WebVO">
-        SELECT user_id, username, email, role, user_seq
+        SELECT user_id, username, role, user_seq
         FROM USERS
         WHERE user_id = #{userId}
         AND password = #{password}
@@ -19,8 +19,6 @@
                 b.registration_number,
                 b.verification_status,
                 b.detailed_address,
-<!--                &#45;&#45; process_mth_cd 값을 집계하여 하나로 결합-->
-<!--                STRING_AGG(w.process_mth_cd, ', ') AS -->
                 w.process_mth_cd
             FROM businesses b
                 LEFT JOIN business_wste w ON b.business_id = w.business_id
@@ -39,19 +37,37 @@
         WHERE rownum <![CDATA[<=]]> #{total}
     </select>
 
+    <select id="selectRegistNumAll" resultType="WebVO">
+        SELECT business_id, registration_number
+        FROM businesses
+        where 1=1
+    </select>
+
     <select id="countTotalBusinesses" parameterType="WebVO" resultType="int">
         SELECT count(*)
-        FROM businesses
-        WHERE 1=1
-        <if test='registrationNumber != null and !"".equals(registrationNumber)'>
-            AND registration_number LIKE '%' || #{registrationNumber} || '%'
-        </if>
-        <if test='businessName != null and !"".equals(businessName)'>
-            AND business_name LIKE '%' || #{businessName} || '%'
-        </if>
-        <if test='detailedAddress != null and !"".equals(detailedAddress)'>
-            AND detailed_address LIKE '%' || #{detailedAddress} || '%'
-        </if>
+        FROM (
+            SELECT
+            ROW_NUMBER() OVER (ORDER BY b.business_id) AS rownum,
+            b.business_id,
+            b.business_name,
+            b.registration_number,
+            b.verification_status,
+            b.detailed_address,
+            w.process_mth_cd
+            FROM businesses b
+                LEFT JOIN business_wste w ON b.business_id = w.business_id
+            WHERE 1=1
+            <if test='registrationNumber != null and !"".equals(registrationNumber)'>
+                AND b.registration_number LIKE '%' || #{registrationNumber} || '%'
+            </if>
+            <if test='businessName != null and !"".equals(businessName)'>
+                AND b.business_name LIKE '%' || #{businessName} || '%'
+            </if>
+            <if test='detailedAddress != null and !"".equals(detailedAddress)'>
+                AND b.detailed_address LIKE '%' || #{detailedAddress} || '%'
+            </if>
+            GROUP BY b.business_id, b.business_name, b.registration_number, b.verification_status, b.detailed_address, w.process_mth_cd
+        ) t
     </select>
 
 
@@ -87,8 +103,17 @@
     </update>
 
     <insert id="insertBusinessWste" parameterType="WebVO">
-        INSERT INTO businesses_wste(business_id, business_name, registration_number, process_mth_cd)
-        VALUES (#{businessId}, #{businessName}, #{registrationNumber}, #{processMthCd})
+        INSERT INTO business_wste(business_id, business_name, registration_number, process_mth_cd)
+            VALUES (#{businessId}, #{businessName}, #{registrationNumber}, #{processMthCd})
     </insert>
+
+    <select id="getBusinessId" parameterType="WebVO" resultType="integer">
+        SELECT business_id
+        FROM businesses
+        WHERE 1=1
+            AND registration_number = #{registrationNumber}
+            AND business_name = #{businessName}
+            AND detailed_address LIKE '%' || #{detailedAddress} || '%'
+    </select>
 
 </mapper>

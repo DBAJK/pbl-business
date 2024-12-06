@@ -12,6 +12,8 @@ public interface WebDAO {
 
     List<WebVO> selectBusinessInfo(WebVO vo);
 
+    List<WebVO> selectRegistNumAll();
+
     int countTotalBusinesses(WebVO webVO);
 
     List<WebVO> getUserInfo(WebVO webVO);
@@ -25,4 +27,6 @@ public interface WebDAO {
     int updateBussinessStatus(WebVO webVO);
 
     int insertBusinessWste(WebVO webVO);
+
+    int getBusinessId(WebVO webVO);
 }

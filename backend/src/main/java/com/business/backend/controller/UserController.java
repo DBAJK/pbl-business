@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.bind.annotation.*;
 import org.thymeleaf.web.IWebApplication;
 
@@ -30,13 +31,11 @@ public class UserController {
             WebVO userInfo = LoginInfo.get(0);
             session.setAttribute("userId", userInfo.getUserId());  // 세션에 사용자 정보 저장
             session.setAttribute("userName", userInfo.getUserName());
-            session.setAttribute("email", userInfo.getEmail());
             session.setAttribute("userRole", userInfo.getRole());
             session.setAttribute("userSeq", userInfo.getUserSeq());
             return ResponseEntity.ok("로그인 성공");
         }else{
             return ResponseEntity.status(401).body("로그인 실패");
-
         }
     }
 
@@ -46,8 +45,7 @@ public class UserController {
         if (userId != null) {
             vo.setUserId(userId);
             vo.setUserName((String) session.getAttribute("userName"));
-            vo.setEmail((String) session.getAttribute("email"));
-            vo.setRole((String) session.getAttribute("role"));
+            vo.setRole((String) session.getAttribute("userRole"));
 
             return ResponseEntity.ok(vo);
         }else{
@@ -76,6 +74,16 @@ public class UserController {
         response.put("total", vo.getTotal()); // 총 개수 포함
 
         return response;
+    }
+
+    @GetMapping("/business/getRegistNum")
+    public List<WebVO> selectRegistNumAll() {
+        return webService.selectRegistNumAll();
+    }
+
+    @RequestMapping(value = "/business/setRegistNum", method = RequestMethod.POST)
+    public int updateRegistNumAll(WebVO vo) {
+        return webService.updateBussinessStatus(vo);
     }
 
     @RequestMapping(value="/users/getUserInfo", method =RequestMethod.POST)
@@ -110,6 +118,13 @@ public class UserController {
 
     @RequestMapping(value = "/business/insertBusinessWste", method =RequestMethod.POST)
     public int saveBusinesses(@RequestBody WebVO vo) {
-        return webService.insertBusinessWste(vo);
+        int getBusinessId = webService.getBusinessId(vo);
+        vo.setBusinessId(getBusinessId);
+        if(getBusinessId != 0) {
+            int insert=webService.insertBusinessWste(vo);
+            return insert;
+        }else{
+            return -1;
+        }
     }
 }

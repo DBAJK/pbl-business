@@ -24,7 +24,7 @@ public class WebVO {
     }
 
     // 사업자 정보
-    private String businessId;
+    private int businessId;
     private String businessName;
     private String registrationNumber;
     private String verificationStatus;
