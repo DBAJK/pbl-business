@@ -81,4 +81,8 @@ public class WebService {
     public int getBusinessId(WebVO vo){
         return webDAO.getBusinessId(vo);
     }
+
+    public void insertApiLog(WebVO vo){
+        webDAO.insertApiLog(vo);
+    }
 }

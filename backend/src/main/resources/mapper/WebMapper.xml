@@ -84,8 +84,8 @@
     </insert>
 <!-- 이메일 기능 -->
     <insert id="insertEmail" parameterType="WebVO">
-        INSERT INTO emails(email_seq, email_id, user_seq, business_id, subject, body)
-            VALUES (default, #{emailReceiver}, #{userSeq}, null, #{subject}, #{body})
+        INSERT INTO emails(email_seq, email_id, user_seq,  subject, body, sent_at)
+            VALUES (default, #{emailReceiver}, #{userSeq}, #{subject}, #{body}, CURRENT_TIMESTAMP)
     </insert>
 
     <update id="updateUserInfo" parameterType="WebVO">
@@ -105,6 +105,12 @@
     <insert id="insertBusinessWste" parameterType="WebVO">
         INSERT INTO business_wste(business_id, business_name, registration_number, process_mth_cd)
             VALUES (#{businessId}, #{businessName}, #{registrationNumber}, #{processMthCd})
+    </insert>
+
+    <!-- API 로그 남기기-->
+    <insert id="insertApiLog" parameterType="WebVO">
+        INSERT INTO api_logs(API_SEQ, user_seq, response_body,  request_body, status_code, created_at)
+        VALUES (default, #{userSeq}, #{responseData}, #{registrationNumber}, #{statusCode}, CURRENT_TIMESTAMP)
     </insert>
 
     <select id="getBusinessId" parameterType="WebVO" resultType="integer">

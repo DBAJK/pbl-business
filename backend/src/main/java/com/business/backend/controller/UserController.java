@@ -44,6 +44,7 @@ public class UserController {
         String userId = (String) session.getAttribute("userId");
         if (userId != null) {
             vo.setUserId(userId);
+            vo.setUserSeq((Integer) session.getAttribute("userSeq"));
             vo.setUserName((String) session.getAttribute("userName"));
             vo.setRole((String) session.getAttribute("userRole"));
 
@@ -98,9 +99,6 @@ public class UserController {
 
     @RequestMapping(value= "/business/sendEmail", method =RequestMethod.POST)
     public void sendEmail(@RequestBody WebVO vo, HttpServletRequest request){
-        HttpSession session = request.getSession();
-        vo.setEmail(session.getAttribute("email").toString());
-        vo.setUserSeq((Integer) session.getAttribute("userSeq"));
         emailService.sendMail(vo);
     }
 
@@ -112,6 +110,10 @@ public class UserController {
 
     @RequestMapping(value= "/business/bSttCdUp", method =RequestMethod.POST)
     public int updateBussinessStatus(@RequestBody WebVO vo) {
+//        String userSeq = (String) session.getAttribute("userSeq");
+        //Integer.parseInt(userSeq)
+        vo.setUserSeq(24);
+        webService.insertApiLog(vo);
         // WebVO 객체에 데이터 설정
         return webService.updateBussinessStatus(vo);
     }

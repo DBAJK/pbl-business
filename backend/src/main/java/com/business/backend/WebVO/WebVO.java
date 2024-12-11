@@ -4,6 +4,8 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 @Setter
 @Getter
 @Data
@@ -36,4 +38,8 @@ public class WebVO {
     private String emailReceiver;
     private String subject;
     private String body;
+
+    // API 내용
+    private String responseData;
+    private String statusCode;
 }

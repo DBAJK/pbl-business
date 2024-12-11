@@ -32,7 +32,6 @@ public class EmailService {
         message.setTo(vo.getEmailReceiver());
         message.setSubject(vo.getSubject());
         message.setText(vo.getBody());
-        message.setFrom(vo.getEmail()); // 발신자 이메일 주소
 
         mailSender.send(message);
     }

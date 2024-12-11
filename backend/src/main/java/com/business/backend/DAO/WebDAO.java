@@ -22,6 +22,8 @@ public interface WebDAO {
 
     void insertEmail(WebVO webVO);
 
+    void insertApiLog(WebVO webVO);
+
     int updateUserInfo(WebVO webVO);
 
     int updateBussinessStatus(WebVO webVO);
