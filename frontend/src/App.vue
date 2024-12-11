@@ -17,6 +17,7 @@ export default {
   setup() {
     // 세션 정보를 저장할 ref 생성
     const isLoggedIn = ref(false);
+    const userSeq = ref(null);
     const userName = ref(null);
     const role = ref(null);
 
@@ -27,6 +28,7 @@ export default {
         const sessionData = response.data;
 
         // 세션 정보 저장
+        userSeq.value = sessionData.userSeq;
         isLoggedIn.value = true;
         userName.value = sessionData.userName;
         role.value = sessionData.role;
@@ -40,6 +42,7 @@ export default {
     // 세션 정보 초기화
     const clearSession = () => {
       isLoggedIn.value = false;
+      userSeq.value = null;
       userName.value = null;
       role.value = null;
     };
@@ -52,12 +55,14 @@ export default {
     // sessionInfo를 하위 컴포넌트에 제공
     provide('sessionInfo', {
       isLoggedIn,
+      userSeq,
       userName,
       role,
     });
 
     return {
       isLoggedIn,
+      userSeq,
       userName,
       role,
       fetchSessionInfo,

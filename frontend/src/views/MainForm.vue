@@ -1,7 +1,12 @@
 <template>
-  <div>
-    <p>환영합니다, {{ sessionInfo.userName }}님!</p>
-    <a v-if="sessionInfo.role._value === '관리자'" @click="goUserInfoForm">사용자 정보</a>
+  <div style="display: flex; justify-content: space-between; align-items: center; position: relative;">
+    <div style="position: absolute; left: 50%; transform: translateX(-50%);">
+      환영합니다, {{ sessionInfo.userName }}님!
+    </div>
+    <div v-if="sessionInfo.role._value === '관리자'" style="text-align: right; margin-left: auto;">
+      관리자 메뉴 : 
+      <a @click="goUserInfoForm">사용자 정보</a>
+    </div>
   </div>
   <div class="main-grid" :class="{ container: true, 'summary-view': !isDetailed }">
     <!-- 검색 조건 그리드 -->
@@ -24,27 +29,27 @@
     <!-- 사업자 정보 그리드 (상세 화면일 때만 표시) -->
     <div v-if="isDetailed" class="info-grid">
       <h1>사업자 정보</h1>
+      <a @click="upCmpy" style="text-align: right;">사업장 추가</a>
+
       <div>
         <label>폐기물 처리 방법 선택:</label>
-        <button @click="goEmailForm">이메일</button>
-        <a @click="upCmpy">사업장 추가</a>
-      </div>
-      <div>
-        <label>
-          <input type="radio" v-model="selectedWasteTreatment" value=""/> 전체
-        </label>
-        <label>
-          <input type="radio" v-model="selectedWasteTreatment" value="301001"/> 소각
-        </label>
-        <label>
-          <input type="radio" v-model="selectedWasteTreatment" value="301002"/> 매립
-        </label>
-        <label>
-          <input type="radio" v-model="selectedWasteTreatment" value="301003"/> 재활용
-        </label>
-        <label>
-          <input type="radio" v-model="selectedWasteTreatment" value="301004"/> 기타
-        </label>
+        <div style="display: inline-block;">
+          <label>
+            <input type="radio" v-model="selectedWasteTreatment" value=""/> 전체
+          </label>
+          <label>
+            <input type="radio" v-model="selectedWasteTreatment" value="301001"/> 소각
+          </label>
+          <label>
+            <input type="radio" v-model="selectedWasteTreatment" value="301002"/> 매립
+          </label>
+          <label>
+            <input type="radio" v-model="selectedWasteTreatment" value="301003"/> 재활용
+          </label>
+          <label>
+            <input type="radio" v-model="selectedWasteTreatment" value="301004"/> 기타
+          </label>
+        </div>
       </div>
       <div class="pagination-container">
         <div class="pagination">
@@ -67,6 +72,7 @@
           사업자 : {{ totalBusinesses }}
         </div>
         <button @click="saveBusinesses">저장</button>
+        <button @click="goEmailForm">이메일</button>
       </div>
 
       <table class="table table-bordered table-hover dt-responsive">

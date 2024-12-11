@@ -2,7 +2,7 @@
   <div class="user-info-form">
     <div class="info-grid">
       <div class="header">
-        <h1>User 정보</h1>
+        <h1>사용자 정보</h1>
         <button class="back-button" @click="goMap">뒤로가기</button>
       </div>
       <table class="table table-bordered table-hover dt-responsive">
@@ -68,7 +68,6 @@ export default {
           user._originalIsApproved = user.isApproved; // Store the initial state
           return user;
         });
-        console.log("사업자 목록:", this.filteredUsers);
       } catch(error){
         console.error("API 호출 에러:", error.message);
         alert('데이터를 불러오는 중 오류가 발생했습니다.');

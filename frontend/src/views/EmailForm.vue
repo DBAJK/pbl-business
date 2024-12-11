@@ -40,7 +40,10 @@
 </template>
 
 <script>
+import { inject } from 'vue';
+
 export default {
+  inject: ['sessionInfo'],
   data() {
     return {
       emailReceiver: "",
@@ -48,13 +51,20 @@ export default {
       body: "",
     };
   },
+  setup() {
+    // App.vue에서 제공한 sessionInfo를 inject로 가져오기
+    const sessionInfo = inject('sessionInfo');
+    return { sessionInfo };
+  },
   methods: {
     async sendEmail() {
       try { 
+        console.log(this.sessionInfo.userSeq._value);
         const response = await this.$axios.post("/business/sendEmail", { //eslint-disable-line no-unused-vars
           emailReceiver: this.emailReceiver,
           subject: this.subject,
           body: this.body,
+          userSeq : this.sessionInfo.userSeq._value,
         });
         alert("이메일이 성공적으로 전송되었습니다!");
       } catch (error) {
@@ -95,6 +105,7 @@ export default {
 .form-group {
   display: flex;
   flex-direction: column;
+  text-align: left;
   margin-bottom: 15px;
 }
 label {

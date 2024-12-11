@@ -8,13 +8,6 @@ async function getBusinessesFromAPI() {
     try {
         const response = await axios.get('http://localhost:8787/business/getRegistNum'); // Java API URL
         businesses = response.data;
-        // 상위 10개의 데이터를 가져옴
-        // const top10Businesses = businesses.slice(0, 10);
-
-        // // 가져온 데이터 출력
-        // top10Businesses.forEach((business, index) => {
-        //     console.log(`Business ${index + 1}:`, business);
-        // });
     } catch (error) {
         console.error('Java API 호출 중 오류:', error.message);
     }
