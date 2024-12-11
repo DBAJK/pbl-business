@@ -296,11 +296,13 @@ export default {
             }
           );
         const businessData = response.data.data?.[0];
-
+        const statusCode = response.data?.status_code;
         const verificationStatus = businessData.b_stt_cd;
+        const responseData = JSON.stringify(businessData);
+        
         if (verificationStatus) {
           // Spring 컨트롤러로 전달
-          await this.$axios.post('/business/bSttCdUp', { verificationStatus, registrationNumber });
+          await this.$axios.post('/business/bSttCdUp', { responseData, statusCode, verificationStatus, registrationNumber });
           alert('사업자 진위여부가 확인되었습니다!');
         }
       } catch (error) {

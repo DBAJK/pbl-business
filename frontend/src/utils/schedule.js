@@ -34,12 +34,14 @@ async function updateBusinessStatus() {
                 );
 
                 const businessData = response.data.data?.[0];
+                const statusCode = response.data?.status_code;
                 const verificationStatus = businessData.b_stt_cd;
                 const registrationNumber = businessData.b_no;
-
+                const responseData = JSON.stringify(businessData);
+        
                 // axios를 직접 사용
                 console.log(`사업자 번호 ${registrationNumber}의 상태: ${verificationStatus}`);
-                await axios.post('http://localhost:8787/business/bSttCdUp', { verificationStatus, registrationNumber });
+                await axios.post('http://localhost:8787/business/bSttCdUp', { responseData, statusCode, verificationStatus, registrationNumber });
             } catch (innerError) {
                 console.error(`사업자 번호 ${b_no} 처리 중 오류:`, innerError.message);
             }
