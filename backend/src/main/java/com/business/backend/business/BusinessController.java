@@ -15,6 +15,7 @@ import java.util.Map;
 public class BusinessController {
 
     private final BusinessService businessService;
+    private final BusinessVerifier businessVerifier;
 
     @GetMapping
     public Map<String, Object> search(BusinessSearchCondition condition) {
@@ -33,10 +34,10 @@ public class BusinessController {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
-    @PostMapping("/status")
-    public ResponseEntity<Void> applyStatus(@RequestBody @Valid StatusUpdateRequest request,
-                                            @SessionAttribute(name = SessionUser.KEY, required = false) SessionUser user) {
-        businessService.applyStatus(request, user == null ? null : user.userSeq());
-        return ResponseEntity.noContent().build();
+    /** 국세청 API 로 사업자 진위(계속 · 휴업 · 폐업)를 확인하고 반영한다. 서비스 키는 서버에만 있다 */
+    @PostMapping("/{registrationNumber}/verify")
+    public VerificationResult verify(@PathVariable String registrationNumber,
+                                     @SessionAttribute(name = SessionUser.KEY, required = false) SessionUser user) {
+        return businessVerifier.verify(registrationNumber, user == null ? null : user.userSeq());
     }
 }

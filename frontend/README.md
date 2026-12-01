@@ -20,10 +20,5 @@ npm run build
 npm run lint
 ```
 
-### scheduler start
-```
-npm run schedule
-```
-
 ### Customize configuration
 See [Configuration Reference](https://cli.vuejs.org/config/).

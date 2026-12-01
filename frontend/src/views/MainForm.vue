@@ -112,10 +112,10 @@
               <span v-else>{{ business.registrationNumber }}</span>
             </td>
             <td>
-              <span>{{ business.status }}</span>
+              <span>{{ statusLabel(business.verificationStatus) }}</span>
               <button
                 v-if="!business.isEditable"
-                @click="seizrSttusBtn(business.registrationNumber)"
+                @click="seizrSttusBtn(business)"
               > 확인
               </button>
             </td>
@@ -166,6 +166,11 @@ export default {
       registrationNumber: "",
       detailedAddress: "",
       selectedWasteTreatment: "",
+      verificationStatusMap: {
+        "01": "계속사업자",
+        "02": "휴업자",
+        "03": "폐업자",
+      },
       processMthCdMap: {
         "301001": "소각",
         "301002": "매립",
@@ -285,35 +290,26 @@ export default {
       }
     },
 
-    async seizrSttusBtn(registrationNumber) { // 사업장 저장 메서드
-      try{
-        const response = await this.$axios
-          .post('https://api.odcloud.kr/api/nts-businessman/v1/status?serviceKey=***REMOVED***', {
-              b_no : [registrationNumber]
-            }, {
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              responseType: 'json',
-            }
-          );
-        const businessData = response.data.data?.[0];
-        const statusCode = response.data?.status_code;
-        const verificationStatus = businessData.b_stt_cd;
-        const responseData = JSON.stringify(businessData);
-        
-        if (verificationStatus) {
-          // Spring 컨트롤러로 전달
-          await this.$axios.post('/api/businesses/status', { responseData, statusCode, verificationStatus, registrationNumber });
-          alert('사업자 진위여부가 확인되었습니다!');
+    async seizrSttusBtn(business) { // 사업자 진위 확인 : 서버가 국세청 API 를 조회하고 결과를 반영
+      try {
+        const response = await this.$axios.post(
+          `/api/businesses/${encodeURIComponent(business.registrationNumber)}/verify`
+        );
+        if (response.data.registered) {
+          business.verificationStatus = response.data.verificationStatus;
+          alert(`사업자 진위여부가 확인되었습니다. (${this.statusLabel(business.verificationStatus)})`);
+        } else {
+          alert('국세청에 등록되지 않은 사업자번호입니다.');
         }
       } catch (error) {
-        console.error('API 호출 에러:', error.message);
-        alert('상태 확인 중 오류가 발생했습니다.');
+        console.error('진위 확인 에러:', error.message);
+        alert(error.response?.data?.message || '상태 확인 중 오류가 발생했습니다.');
       }
     },
+    statusLabel(code) {
+      return this.verificationStatusMap[code] || "미확인";
+    },
 
-    
     async saveBusinesses() { // 새로운 저장 메서드
       const editableBusinesses = this.filteredBusinesses.filter((business) => business.isEditable);
 

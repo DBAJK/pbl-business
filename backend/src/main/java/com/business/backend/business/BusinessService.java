@@ -1,5 +1,6 @@
 package com.business.backend.business;
 
+import com.business.backend.business.nts.NtsStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,10 +33,21 @@ public class BusinessService {
         return true;
     }
 
-    /** 진위 확인 결과 반영 + API 호출 이력 저장 */
+    public List<String> findAllRegistrationNumbers() {
+        return businessMapper.findAllRegistrationNumbers();
+    }
+
+    /**
+     * 국세청 조회 결과 반영 + 호출 이력 저장.
+     * 국세청 미등록(상태 코드 없음)이면 기존 상태를 덮어쓰지 않고 이력만 남긴다.
+     *
+     * @param userSeq 화면에서 확인한 사용자. 일괄 배치는 null
+     */
     @Transactional
-    public void applyStatus(StatusUpdateRequest request, Integer userSeq) {
-        businessMapper.updateVerificationStatus(request.registrationNumber(), request.verificationStatus());
-        businessMapper.insertApiLog(userSeq, request.registrationNumber(), request.responseData(), request.statusCode());
+    public void applyStatus(String registrationNumber, NtsStatus status, Integer userSeq) {
+        if (status.isRegistered()) {
+            businessMapper.updateVerificationStatus(registrationNumber, status.statusCode());
+        }
+        businessMapper.insertApiLog(userSeq, registrationNumber, status.rawJson(), status.statusCode());
     }
 }
