@@ -87,10 +87,15 @@ frontend/src
 - 로그인 · 관리자 권한 인터셉터 추가, 화면 라우터 가드 복구
 - 사업장 목록 서버 페이징, 처리 방법 필터를 서버 조회 조건으로 이동
 - 진위여부 칸이 표시되지 않던 문제 · 등록되지 않은 사업장 저장 시 오류(NPE) 수정
+- 매퍼 기준 DB 스키마 재정의, 단위 · 매퍼 통합 테스트와 GitHub Actions CI 추가
 
 ## 실행 방법
 
 ```bash
+# 0. DB 준비 (PostgreSQL) : 스키마 + 화면 확인용 예시 데이터
+psql -d <DB이름> -f backend/src/main/resources/db/schema.sql
+psql -d <DB이름> -f backend/src/main/resources/db/sample-data.sql
+
 # 1. 백엔드 설정 : 예시 파일을 복사해 값 입력 (또는 같은 이름의 환경변수 지정)
 cp backend/src/main/resources/application-local.yml.example backend/src/main/resources/application-local.yml
 #    DB_URL · DB_USERNAME · DB_PASSWORD · MAIL_USERNAME · MAIL_PASSWORD · NTS_SERVICE_KEY(디코딩 키)
@@ -106,9 +111,21 @@ cd ../backend
 ./gradlew bootRun
 ```
 
+첫 관리자는 화면에서 '관리자'로 가입한 뒤 DB 에서 직접 승인한다 (`UPDATE users SET is_approved = TRUE WHERE user_id = '<아이디>';`). 이후 승인은 회원 관리 화면에서 한다.
+
 프론트엔드만 고치며 볼 때는 `npm run serve`(http://localhost:8989, `/api` 는 8787 로 프록시)를 쓴다.
+
+## 테스트
+
+```bash
+cd backend
+./gradlew test                       # 단위 테스트
+TEST_DB_URL=jdbc:postgresql://localhost:5432/<DB이름> ./gradlew test   # + 매퍼 통합 테스트
+```
+
+GitHub Actions 가 PR · main 푸시마다 프론트 lint · 빌드와 백엔드 빌드 · 테스트(PostgreSQL 서비스 컨테이너 포함)를 실행한다.
 
 ## 문서
 
 - [API 명세](docs/API.md)
-<!-- TODO: ERD (users, businesses, business_wste, emails, api_logs) -->
+- [DB 스키마](backend/src/main/resources/db/schema.sql)
