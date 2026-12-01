@@ -116,20 +116,17 @@ export default {
       }
 
       try {
-        const response = await this.$axios.post('/users/setUserInfo', {
+        await this.$axios.post('/api/members/signup', {
           userId: this.userId,
           userName: this.userName,
           password: this.password,
           email: this.email,
           role: this.userType,
-          pNumber: this.pNumber
         });
-        if(response.data == 1) {
-          alert(this.userName + "에 대한 계정이 생성 완료 되었습니다.");
-          this.$router.push("/");
-        }
+        alert(this.userName + " 계정 신청이 완료되었습니다.\n관리자 승인 후 로그인할 수 있습니다.");
+        this.$router.push("/");
       } catch(error) {
-        alert('계정 생성에 실패했습니다.\n양식에 맞춰 작성해주세요.');
+        alert(error.response?.data?.message || '계정 생성에 실패했습니다.\n양식에 맞춰 작성해주세요.');
       }
     },
     formatPhoneNumber() {

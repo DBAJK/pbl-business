@@ -17,16 +17,16 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(user, index) in filteredUsers" :key="user.id">
+          <tr v-for="(user, index) in filteredUsers" :key="user.userId">
             <td>{{ index + 1 }}</td>
             <td>{{ user.userName }}</td>
             <td>{{ user.userId }}</td>
             <td>{{ user.email }}</td>
             <td>{{ user.role }} </td>
             <td>
-              <select v-model="user.isApproved">
-                <option value="t">승인</option>
-                <option value="f">미승인</option>
+              <select v-model="user.approved" @change="updateApproval(user)">
+                <option :value="true">승인</option>
+                <option :value="false">미승인</option>
               </select>
             </td>
           </tr>
@@ -46,28 +46,11 @@ export default {
   mounted(){
     this.fnGetList();
   },
-  watch: {
-    filteredUsers: {
-      handler(newUsers) {
-        newUsers.forEach(user => {
-          if (user._originalIsApproved !== undefined && user.isApproved !== user._originalIsApproved) {
-            const isApprovedBoolean = user.isApproved === "t"; // Convert 't' to true, 'f' to false
-            this.updateUser(user, isApprovedBoolean);
-            user._originalIsApproved = user.isApproved; // Update the original value
-          }
-        });
-      },
-      deep: true,  
-    },
-  },
   methods: {
     async fnGetList(){
       try{
-        const response = await this.$axios.post('/users/getUserInfo', {});
-        this.filteredUsers = response.data.map((user) => {
-          user._originalIsApproved = user.isApproved; // Store the initial state
-          return user;
-        });
+        const response = await this.$axios.get('/api/admin/members');
+        this.filteredUsers = response.data;
       } catch(error){
         console.error("API 호출 에러:", error.message);
         alert('데이터를 불러오는 중 오류가 발생했습니다.');
@@ -76,19 +59,16 @@ export default {
     goMap(){
       this.$router.push("/MainForm"); // 지도 메인 화면으로 이동
     },
-    async updateUser(user, isApprovedBool) {
+    async updateApproval(user) {
       try {
-        const isApproved = isApprovedBool ? "t" : "f";
-        const response = await this.$axios.post("/business/updateUser", {
-          userId: user.userId,
-          userName : user.userName,
-          isApproved: isApproved,
+        await this.$axios.patch(`/api/admin/members/${encodeURIComponent(user.userId)}/approval`, {
+          approved: user.approved,
         });
-        if (response.status === 200) {
-          alert(user.userName + "님의 정보가 업데이트되었습니다.");
-        }
+        alert(user.userName + "님의 정보가 업데이트되었습니다.");
       } catch (error) {
+        user.approved = !user.approved; // 실패하면 화면 값을 되돌린다
         console.error("업데이트 중 오류가 발생했습니다:", error);
+        alert("승인 상태를 변경하지 못했습니다.");
       }
     }
   },

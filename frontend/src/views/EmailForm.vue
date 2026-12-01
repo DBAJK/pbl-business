@@ -59,12 +59,11 @@ export default {
   methods: {
     async sendEmail() {
       try { 
-        console.log(this.sessionInfo.userSeq._value);
-        const response = await this.$axios.post("/business/sendEmail", { //eslint-disable-line no-unused-vars
+        // 보낸 사람은 서버가 세션으로 기록한다
+        await this.$axios.post("/api/mail", {
           emailReceiver: this.emailReceiver,
           subject: this.subject,
           body: this.body,
-          userSeq : this.sessionInfo.userSeq._value,
         });
         alert("이메일이 성공적으로 전송되었습니다!");
       } catch (error) {

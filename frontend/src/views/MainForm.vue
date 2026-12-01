@@ -89,7 +89,7 @@
         <tbody>
           <tr
             v-for="(business, index) in paginatedBusinesses"
-            :key="business.id"
+            :key="business.businessId || `new-${index}`"
             :class="{ editableRow: business.isEditable }"
           >
             <td>{{ (currentPage - 1) * itemsPerPage + index + 1 }}</td>
@@ -112,10 +112,10 @@
               <span v-else>{{ business.registrationNumber }}</span>
             </td>
             <td>
-              <span>{{ business.status }}</span>
+              <span>{{ statusLabel(business.verificationStatus) }}</span>
               <button
                 v-if="!business.isEditable"
-                @click="seizrSttusBtn(business.registrationNumber)"
+                @click="seizrSttusBtn(business)"
               > 확인
               </button>
             </td>
@@ -161,11 +161,18 @@ export default {
   data() {
     return {
       isDetailed: false,
-      filteredBusinesses: [],
+      businesses: [],      // 현재 페이지 (서버 페이징)
+      newRows: [],         // '사업장 추가'로 입력 중인 행 (저장 전)
+      totalBusinesses: 0,  // 조건에 맞는 전체 건수
       businessName: "",
       registrationNumber: "",
       detailedAddress: "",
       selectedWasteTreatment: "",
+      verificationStatusMap: {
+        "01": "계속사업자",
+        "02": "휴업자",
+        "03": "폐업자",
+      },
       processMthCdMap: {
         "301001": "소각",
         "301002": "매립",
@@ -193,29 +200,13 @@ export default {
   //   }
   // },
   computed: {
-    totalBusinesses() {
-      return this.filteredBusinesses.length;
-    },
     paginatedBusinesses() {
-      const businesses = this.filteredBusinesses || [];
-      
-
-      // 2. 필터링 로직
-      const filteredBusinesses = this.selectedWasteTreatment
-        ? businesses.filter(
-            (business) => business.processMthCd === this.selectedWasteTreatment
-          )
-        : businesses;
-
-      // 3. 페이지네이션 적용
-      const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-      const endIndex = startIndex + this.itemsPerPage;
-
-      return filteredBusinesses.slice(startIndex, endIndex);
+      // 입력 중인 새 행을 현재 페이지 위에 함께 보여준다
+      return [...this.newRows, ...this.businesses];
     },
     
     totalPages() {
-      return Math.ceil(this.totalBusinesses / this.itemsPerPage);
+      return Math.max(Math.ceil(this.totalBusinesses / this.itemsPerPage), 1);
     },
     currentGroupStart() {
       return Math.floor((this.currentPage - 1) / this.pageGroupSize) * this.pageGroupSize + 1;
@@ -231,8 +222,13 @@ export default {
       return pages;
     },
   },
+  watch: {
+    selectedWasteTreatment() { // 처리 방법 필터도 서버 조회 조건
+      this.fetchBusinesses(1);
+    },
+  },
   mounted() {
-    this.searchBusiness();
+    this.fetchBusinesses(1);
   },
   methods: {
     showSummary() {
@@ -248,7 +244,7 @@ export default {
       this.$router.push("/EmailForm");
     },
     upCmpy() { // 사업장 추가 버튼 클릭시 행 추가
-      this.filteredBusinesses.unshift({
+      this.newRows.unshift({
         businessName: "",
         registrationNumber: "",
         status: "",
@@ -257,63 +253,64 @@ export default {
         isEditable: true,
       });
     },
-    async searchBusiness() { // 사업자 검색 메서드
+    searchBusiness() { // 조회 버튼 : 조건이 바뀌므로 1페이지부터
+      this.fetchBusinesses(1);
+    },
+    async fetchBusinesses(page) { // 사업자 검색 (서버 페이징 · 처리 방법 필터)
       try {
-        const response = await this.$axios.post("/business/getInfo", {
-          registrationNumber: this.registrationNumber,
-          detailedAddress: this.detailedAddress,
-          businessName: this.businessName,
+        const response = await this.$axios.get("/api/businesses", {
+          params: {
+            registrationNumber: this.registrationNumber,
+            detailedAddress: this.detailedAddress,
+            businessName: this.businessName,
+            processMthCd: this.selectedWasteTreatment,
+            page: page,
+            size: this.itemsPerPage,
+          },
         });
-        this.filteredBusinesses = response.data.businesses;
+        this.businesses = response.data.items;
+        this.totalBusinesses = response.data.total;
+        this.currentPage = response.data.page;
       } catch (error) {
         console.error("API 호출 에러:", error.message);
         alert("데이터를 불러오는 중 오류가 발생했습니다.");
       }
     },
     changePage(page) { // 페이지 변경 메서드
-      if (page > 0 && page <= this.totalPages) {
-        this.currentPage = page;
+      if (page > 0 && page <= this.totalPages && page !== this.currentPage) {
+        this.fetchBusinesses(page);
       }
     },
     changeGroup(direction) { //이전, 다음 버튼에 대한 페이지 그룹 전환 메서드
       if (direction === -1 && this.currentGroupStart > 1) {
-        this.currentPage = this.currentGroupStart - 1;
+        this.fetchBusinesses(this.currentGroupStart - 1);
       } else if (direction === 1 && this.currentGroupEnd < this.totalPages) {
-        this.currentPage = this.currentGroupEnd + 1;
+        this.fetchBusinesses(this.currentGroupEnd + 1);
       }
     },
 
-    async seizrSttusBtn(registrationNumber) { // 사업장 저장 메서드
-      try{
-        const response = await this.$axios
-          .post('https://api.odcloud.kr/api/nts-businessman/v1/status?serviceKey=***REMOVED***', {
-              b_no : [registrationNumber]
-            }, {
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              responseType: 'json',
-            }
-          );
-        const businessData = response.data.data?.[0];
-        const statusCode = response.data?.status_code;
-        const verificationStatus = businessData.b_stt_cd;
-        const responseData = JSON.stringify(businessData);
-        
-        if (verificationStatus) {
-          // Spring 컨트롤러로 전달
-          await this.$axios.post('/business/bSttCdUp', { responseData, statusCode, verificationStatus, registrationNumber });
-          alert('사업자 진위여부가 확인되었습니다!');
+    async seizrSttusBtn(business) { // 사업자 진위 확인 : 서버가 국세청 API 를 조회하고 결과를 반영
+      try {
+        const response = await this.$axios.post(
+          `/api/businesses/${encodeURIComponent(business.registrationNumber)}/verify`
+        );
+        if (response.data.registered) {
+          business.verificationStatus = response.data.verificationStatus;
+          alert(`사업자 진위여부가 확인되었습니다. (${this.statusLabel(business.verificationStatus)})`);
+        } else {
+          alert('국세청에 등록되지 않은 사업자번호입니다.');
         }
       } catch (error) {
-        console.error('API 호출 에러:', error.message);
-        alert('상태 확인 중 오류가 발생했습니다.');
+        console.error('진위 확인 에러:', error.message);
+        alert(error.response?.data?.message || '상태 확인 중 오류가 발생했습니다.');
       }
     },
+    statusLabel(code) {
+      return this.verificationStatusMap[code] || "미확인";
+    },
 
-    
     async saveBusinesses() { // 새로운 저장 메서드
-      const editableBusinesses = this.filteredBusinesses.filter((business) => business.isEditable);
+      const editableBusinesses = [...this.newRows];
 
       if (editableBusinesses.length === 0) {
         alert("저장할 사업장이 없습니다.");
@@ -322,35 +319,32 @@ export default {
 
       for (const business of editableBusinesses) {
         try {
-          const response = await this.$axios.post("/business/insertBusinessWste", {
+          await this.$axios.post("/api/businesses/waste", {
             businessName: business.businessName,
             registrationNumber: business.registrationNumber,
             detailedAddress: business.detailedAddress,
             processMthCd: business.processMthCd,
-          },{
-          headers: {
-            "Content-Type": "application/json", // 명시적으로 Content-Type 설정
-          },
-        });
-          if (response.data == 1) {
-            alert(`${business.businessName} 사업장 정보를 저장하였습니다.`);
-            business.isEditable = false; // 저장 성공 시 비편집 상태로 변경
-          } else {
-            alert(`${business.businessName}은 폐기물 처리 사업장이 아닙니다\n사업장 정보를 정확히 입력해주세요.`);
-          }
+          });
+          alert(`${business.businessName} 사업장 정보를 저장하였습니다.`);
+          this.newRows = this.newRows.filter((row) => row !== business); // 저장된 행은 입력 목록에서 제거
         } catch (error) {
-          console.error(`사업장 ${business.businessName} 저장 중 오류:`, error.message);
+          if (error.response?.status === 404) {
+            alert(`${business.businessName}은 폐기물 처리 사업장이 아닙니다\n사업장 정보를 정확히 입력해주세요.`);
+          } else {
+            console.error(`사업장 ${business.businessName} 저장 중 오류:`, error.message);
+            alert("저장 중 오류가 발생했습니다.");
+          }
         }
       }
+      this.fetchBusinesses(this.currentPage); // 저장 결과 반영
     },
 
     async logout(){ // 로그아웃 
       if (confirm("로그아웃하시겠습니까?")) {
         try{
-          const response = await this.$axios.post('/users/logout');
-          if(response.data == 1){
-            this.$router.push("/");
-          }
+          await this.$axios.post('/api/members/logout');
+          this.$root.clearSession();
+          this.$router.push("/");
         } catch(error){
           console.error("관리자에게 문의하세요.");
         }

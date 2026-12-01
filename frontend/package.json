@@ -1,17 +1,16 @@
 {
-  "name": "frontend",
+  "name": "pbl-business-frontend",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve --open --port 8989",
-    "build": "vue-cli-service build --watch",
-    "lint": "vue-cli-service lint",
-    "schedule": "node ./src/utils/schedule.js"
+    "build": "vue-cli-service build",
+    "build:watch": "vue-cli-service build --watch",
+    "lint": "vue-cli-service lint"
   },
   "dependencies": {
     "axios": "^1.7.7",
     "core-js": "^3.8.3",
-    "node-schedule": "^2.1.1",
     "pinia": "^2.3.0",
     "vue": "^3.2.13",
     "vue-router": "^4.0.3",

@@ -24,7 +24,7 @@ export default {
     // 세션 정보 가져오는 함수
     const fetchSessionInfo = async () => {
       try {
-        const response = await api.get('/business/getSessionInfo');
+        const response = await api.get('/api/members/me');
         const sessionData = response.data;
 
         // 세션 정보 저장
@@ -32,7 +32,6 @@ export default {
         isLoggedIn.value = true;
         userName.value = sessionData.userName;
         role.value = sessionData.role;
-        console.log(role);
       } catch (error) {
         console.error('세션 정보를 가져오는 데 실패했습니다:', error.response?.data || error);
         clearSession();
