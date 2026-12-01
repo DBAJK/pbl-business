@@ -26,6 +26,25 @@ jobs:
   backend:
     name: Backend (build · test)
     runs-on: ubuntu-latest
+    # 매퍼 통합 테스트(MapperIntegrationTest)용 PostgreSQL
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: pbl_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DB_URL: jdbc:postgresql://localhost:5432/pbl_test
+      TEST_DB_USERNAME: postgres
+      TEST_DB_PASSWORD: postgres
     defaults:
       run:
         working-directory: backend
