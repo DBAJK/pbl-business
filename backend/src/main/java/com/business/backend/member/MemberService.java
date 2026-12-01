@@ -2,6 +2,7 @@ package com.business.backend.member;
 
 import com.business.backend.common.SessionUser;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -15,14 +16,27 @@ import java.util.List;
 public class MemberService {
 
     private final MemberMapper memberMapper;
+    private final PasswordEncoder passwordEncoder;
 
-    /** 아이디 · 비밀번호가 맞으면 회원, 아니면 null (승인 여부는 호출하는 쪽에서 판단) */
+    /**
+     * 아이디 · 비밀번호가 맞으면 회원, 아니면 null (승인 여부는 호출하는 쪽에서 판단).
+     * 이전 방식(salt 없는 SHA-256)으로 저장된 계정은 로그인에 성공하는 순간 BCrypt 로 바꿔 저장한다.
+     */
     public Member authenticate(String userId, String rawPassword) {
         Member member = memberMapper.findByUserId(userId);
         if (member == null || member.getPassword() == null) {
             return null;
         }
-        return member.getPassword().equals(sha256(rawPassword)) ? member : null;
+
+        String stored = member.getPassword();
+        if (isBcrypt(stored)) {
+            return passwordEncoder.matches(rawPassword, stored) ? member : null;
+        }
+        if (stored.equals(legacySha256(rawPassword))) {
+            memberMapper.updatePassword(userId, passwordEncoder.encode(rawPassword));
+            return member;
+        }
+        return null;
     }
 
     public SessionUser toSessionUser(Member member) {
@@ -36,7 +50,7 @@ public class MemberService {
         }
         Member member = new Member();
         member.setUserId(request.userId());
-        member.setPassword(sha256(request.password()));
+        member.setPassword(passwordEncoder.encode(request.password()));
         member.setUserName(request.userName());
         member.setEmail(request.email());
         member.setRole(request.role());
@@ -54,7 +68,12 @@ public class MemberService {
         return memberMapper.updateApproval(userId, approved) == 1;
     }
 
-    private String sha256(String raw) {
+    private boolean isBcrypt(String value) {
+        return value.startsWith("$2a$") || value.startsWith("$2b$") || value.startsWith("$2y$");
+    }
+
+    /** 리팩토링 이전 저장 방식. 기존 계정 확인에만 쓴다 */
+    private String legacySha256(String raw) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             return Base64.getEncoder().encodeToString(md.digest(raw.getBytes(StandardCharsets.UTF_8)));

@@ -37,7 +37,7 @@ public class BusinessController {
     /** 국세청 API 로 사업자 진위(계속 · 휴업 · 폐업)를 확인하고 반영한다. 서비스 키는 서버에만 있다 */
     @PostMapping("/{registrationNumber}/verify")
     public VerificationResult verify(@PathVariable String registrationNumber,
-                                     @SessionAttribute(name = SessionUser.KEY, required = false) SessionUser user) {
-        return businessVerifier.verify(registrationNumber, user == null ? null : user.userSeq());
+                                     @SessionAttribute(SessionUser.KEY) SessionUser user) {
+        return businessVerifier.verify(registrationNumber, user.userSeq());
     }
 }

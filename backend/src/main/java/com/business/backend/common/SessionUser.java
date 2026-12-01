@@ -1,5 +1,7 @@
 package com.business.backend.common;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.io.Serializable;
 
 /**
@@ -11,6 +13,8 @@ public record SessionUser(int userSeq, String userId, String userName, String ro
     public static final String KEY = "LOGIN_USER";
     public static final String ADMIN_ROLE = "관리자";
 
+    /** 화면의 관리자 메뉴 · 라우터 가드에서 쓰도록 JSON 에 admin 으로 포함 */
+    @JsonProperty("admin")
     public boolean isAdmin() {
         return ADMIN_ROLE.equals(role);
     }
