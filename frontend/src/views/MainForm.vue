@@ -259,10 +259,12 @@ export default {
     },
     async searchBusiness() { // 사업자 검색 메서드
       try {
-        const response = await this.$axios.post("/business/getInfo", {
-          registrationNumber: this.registrationNumber,
-          detailedAddress: this.detailedAddress,
-          businessName: this.businessName,
+        const response = await this.$axios.get("/api/businesses", {
+          params: {
+            registrationNumber: this.registrationNumber,
+            detailedAddress: this.detailedAddress,
+            businessName: this.businessName,
+          },
         });
         this.filteredBusinesses = response.data.businesses;
       } catch (error) {
@@ -302,7 +304,7 @@ export default {
         
         if (verificationStatus) {
           // Spring 컨트롤러로 전달
-          await this.$axios.post('/business/bSttCdUp', { responseData, statusCode, verificationStatus, registrationNumber });
+          await this.$axios.post('/api/businesses/status', { responseData, statusCode, verificationStatus, registrationNumber });
           alert('사업자 진위여부가 확인되었습니다!');
         }
       } catch (error) {
@@ -322,24 +324,21 @@ export default {
 
       for (const business of editableBusinesses) {
         try {
-          const response = await this.$axios.post("/business/insertBusinessWste", {
+          await this.$axios.post("/api/businesses/waste", {
             businessName: business.businessName,
             registrationNumber: business.registrationNumber,
             detailedAddress: business.detailedAddress,
             processMthCd: business.processMthCd,
-          },{
-          headers: {
-            "Content-Type": "application/json", // 명시적으로 Content-Type 설정
-          },
-        });
-          if (response.data == 1) {
-            alert(`${business.businessName} 사업장 정보를 저장하였습니다.`);
-            business.isEditable = false; // 저장 성공 시 비편집 상태로 변경
-          } else {
-            alert(`${business.businessName}은 폐기물 처리 사업장이 아닙니다\n사업장 정보를 정확히 입력해주세요.`);
-          }
+          });
+          alert(`${business.businessName} 사업장 정보를 저장하였습니다.`);
+          business.isEditable = false; // 저장 성공 시 비편집 상태로 변경
         } catch (error) {
-          console.error(`사업장 ${business.businessName} 저장 중 오류:`, error.message);
+          if (error.response?.status === 404) {
+            alert(`${business.businessName}은 폐기물 처리 사업장이 아닙니다\n사업장 정보를 정확히 입력해주세요.`);
+          } else {
+            console.error(`사업장 ${business.businessName} 저장 중 오류:`, error.message);
+            alert("저장 중 오류가 발생했습니다.");
+          }
         }
       }
     },
@@ -347,10 +346,9 @@ export default {
     async logout(){ // 로그아웃 
       if (confirm("로그아웃하시겠습니까?")) {
         try{
-          const response = await this.$axios.post('/users/logout');
-          if(response.data == 1){
-            this.$router.push("/");
-          }
+          await this.$axios.post('/api/members/logout');
+          this.$root.clearSession();
+          this.$router.push("/");
         } catch(error){
           console.error("관리자에게 문의하세요.");
         }

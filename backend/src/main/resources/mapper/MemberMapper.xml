@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.business.backend.member.MemberMapper">
+
+    <select id="findByUserId" parameterType="string" resultType="com.business.backend.member.Member">
+        SELECT user_seq, user_id, password, username AS user_name, email, role, is_approved AS approved
+        FROM users
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="existsByUserId" parameterType="string" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM users WHERE user_id = #{userId})
+    </select>
+
+    <insert id="insert" parameterType="com.business.backend.member.Member">
+        INSERT INTO users (user_seq, user_id, password, username, email, role, is_approved)
+        VALUES (default, #{userId}, #{password}, #{userName}, #{email}, #{role}, #{approved})
+    </insert>
+
+    <update id="updatePassword">
+        UPDATE users
+        SET password = #{password}
+        WHERE user_id = #{userId}
+    </update>
+
+    <select id="findAll" resultType="com.business.backend.member.MemberSummary">
+        SELECT user_id, username AS user_name, email, role, is_approved AS approved
+        FROM users
+        ORDER BY user_seq
+    </select>
+
+    <update id="updateApproval">
+        UPDATE users
+        SET is_approved = #{approved}
+        WHERE user_id = #{userId}
+    </update>
+</mapper>

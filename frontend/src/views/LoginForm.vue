@@ -42,22 +42,16 @@ export default {
   methods: {
     async login() {
       try {
-        const response = await this.$axios.post('/business/login', {
+        const response = await this.$axios.post('/api/members/login', {
           userId: this.userId,
           password: this.password
         });
-        if (response.data && response.data.length > 0) {
-          alert(this.userId + "님 환영합니다.");
-          this.$root.fetchSessionInfo();
-          // sessionStorage.setItem("", )
-          this.$router.push("/MainForm"); // 지도 메인 화면으로 이동
-        } else {
-          alert(this.userId + "에 대한 계정이 없습니다\n 아이디와 비밀번호를 확인해주세요."); 
-          this.errorMessage = '아이디와 비밀번호를 확인하세요.';
-        }
+        alert(response.data.userName + "님 환영합니다.");
+        await this.$root.fetchSessionInfo();
+        this.$router.push("/MainForm"); // 지도 메인 화면으로 이동
       } catch (error) {
-        console.log(error.response);  // 에러 상세 출력
-        this.errorMessage = '아이디와 비밀번호를 확인하세요.';
+        // 401 : 아이디 · 비밀번호 불일치, 403 : 승인 대기
+        this.errorMessage = error.response?.data?.message || '아이디와 비밀번호를 확인하세요.';
       }
     },
     goSignupForm() {

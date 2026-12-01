@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.business.backend.business.BusinessMapper">
+
+    <!-- 검색 조건 (목록 · 건수 공통) -->
+    <sql id="searchFrom">
+        FROM businesses b
+            LEFT JOIN business_wste w ON b.business_id = w.business_id
+        <where>
+            <if test="registrationNumber != null and registrationNumber != ''">
+                AND b.registration_number LIKE '%' || #{registrationNumber} || '%'
+            </if>
+            <if test="businessName != null and businessName != ''">
+                AND b.business_name LIKE '%' || #{businessName} || '%'
+            </if>
+            <if test="detailedAddress != null and detailedAddress != ''">
+                AND b.detailed_address LIKE '%' || #{detailedAddress} || '%'
+            </if>
+        </where>
+        GROUP BY b.business_id, b.business_name, b.registration_number, b.verification_status, b.detailed_address, w.process_mth_cd
+    </sql>
+
+    <select id="search" parameterType="com.business.backend.business.BusinessSearchCondition"
+            resultType="com.business.backend.business.Business">
+        SELECT b.business_id, b.business_name, b.registration_number, b.verification_status, b.detailed_address,
+               w.process_mth_cd
+        <include refid="searchFrom"/>
+        ORDER BY b.business_id
+    </select>
+
+    <select id="count" parameterType="com.business.backend.business.BusinessSearchCondition" resultType="int">
+        SELECT COUNT(*)
+        FROM (
+            SELECT b.business_id
+            <include refid="searchFrom"/>
+        ) t
+    </select>
+
+    <select id="findAllRegistrationNumbers" resultType="string">
+        SELECT registration_number
+        FROM businesses
+        ORDER BY business_id
+    </select>
+
+    <update id="updateVerificationStatus">
+        UPDATE businesses
+        SET verification_status = #{verificationStatus}
+          , updated_at = CURRENT_TIMESTAMP
+        WHERE registration_number = #{registrationNumber}
+    </update>
+
+    <select id="findBusinessId" resultType="java.lang.Integer">
+        SELECT business_id
+        FROM businesses
+        WHERE registration_number = #{registrationNumber}
+          AND business_name = #{businessName}
+          AND detailed_address LIKE '%' || #{detailedAddress} || '%'
+        LIMIT 1
+    </select>
+
+    <insert id="insertWaste">
+        INSERT INTO business_wste (business_id, business_name, registration_number, process_mth_cd)
+        VALUES (#{businessId}, #{request.businessName}, #{request.registrationNumber}, #{request.processMthCd})
+    </insert>
+
+    <!-- 외부 API 호출 이력. 일괄 배치 실행분은 user_seq 가 비어 있다 -->
+    <insert id="insertApiLog">
+        INSERT INTO api_logs (api_seq, user_seq, request_body, response_body, status_code, created_at)
+        VALUES (default, #{userSeq}, #{requestBody}, #{responseBody}, #{statusCode}, CURRENT_TIMESTAMP)
+    </insert>
+</mapper>
