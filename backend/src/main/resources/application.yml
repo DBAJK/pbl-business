@@ -3,48 +3,38 @@ server:
     servlet:
         session:
             timeout: 30m
-            store-type: none
-
-mybatis:
-    type-aliases-package: com.business.backend.WebVO  # VO가 위치한 패키지 경로
-    mapper-locations: classpath:mapper/*.xml  # XML 파일 위치
-    config-location: classpath:mybatis/*.xml
 
 spring:
+    # 로컬 개발용 설정 파일 (커밋 제외). application-local.yml.example 참고
+    config:
+        import: optional:classpath:application-local.yml
+
     datasource:
         driver-class-name: org.postgresql.Driver
-        url: jdbc:postgresql://localhost:5432/postgres?serverTimezone=UTC&characterEncoding=UTF-8
-        username: pbl_admin
-        password: ***REMOVED***
-    h2:
-        console:
-            enabled: true
+        url: ${DB_URL:jdbc:postgresql://localhost:5432/postgres}
+        username: ${DB_USERNAME}
+        password: ${DB_PASSWORD}
+
     mail:
-        host: smtp.gmail.com # 1
-        port: 587 # 2
-        username: ***REMOVED***
-        password: ***REMOVED***
+        host: smtp.gmail.com
+        port: 587
+        username: ${MAIL_USERNAME}
+        password: ${MAIL_PASSWORD}
         properties:
             mail:
                 smtp:
                     auth: true
                     starttls:
                         enable: true
+
     session:
         jdbc:
             initialize-schema: always
 
-    jpa:
-        hibernate:
-            ddl-auto: create
-        properties:
-            hibernate:
-                #show_sql: true
-                format_sql: true
-                default_batch_fetch_size : 100
-        generate-ddl: true
-
-logging:
-    level:
-        org.hibernate.SQL: debug
-        org.hibernate.type: trace
+# 국세청 사업자등록 상태조회 API (공공데이터포털)
+nts:
+    base-url: https://api.odcloud.kr/api/nts-businessman/v1
+    # 공공데이터포털의 '디코딩' 인증키. URL 인코딩은 요청 시 처리한다
+    service-key: ${NTS_SERVICE_KEY}
+    # 전체 사업자 상태 일괄 갱신 (매일 06:00, 한국 시간)
+    batch-cron: "0 0 6 * * *"

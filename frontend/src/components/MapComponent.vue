@@ -63,7 +63,7 @@ export default {
         loadScript() {
             const script = document.createElement("script");
             script.src =
-            "//dapi.kakao.com/v2/maps/sdk.js?autoload=false&appkey=***REMOVED***&libraries=services";
+            `//dapi.kakao.com/v2/maps/sdk.js?autoload=false&appkey=${process.env.VUE_APP_KAKAO_JS_KEY}&libraries=services`;
             script.onload = () => window.kakao.maps.load(this.loadMap);
             document.head.appendChild(script);
         },

@@ -4,7 +4,7 @@ plugins {
     id 'io.spring.dependency-management' version '1.1.6'
 }
 
-group = 'org.example.test'
+group = 'com.business'
 version = '0.0.1-SNAPSHOT'
 
 java {
@@ -24,36 +24,28 @@ repositories {
 }
 
 dependencies {
-    runtimeOnly 'org.postgresql:postgresql'
-    // springboot 기본 설정
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    // 웹 · 화면(SPA index.html 반환) · 검증
     implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-devtools'
-
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // DB : MyBatis + PostgreSQL, 세션은 JDBC 저장소
+    implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.3'
     implementation 'org.springframework.session:spring-session-jdbc'
+    runtimeOnly 'org.postgresql:postgresql'
 
-    // jpa 로그
-    implementation 'com.github.gavlyukovskiy:p6spy-spring-boot-starter:1.5.6'
-    implementation group: 'org.bgee.log4jdbc-log4j2', name:'log4jdbc-log4j2-jdbc4.1', version: '1.16'
+    // 메일 발송
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
 
-    implementation 'junit:junit:4.13.1'
-    runtimeOnly 'com.h2database:h2'
-    runtimeOnly 'com.mysql:mysql-connector-j'
+    // 비밀번호 해시 (BCrypt)
+    implementation 'org.springframework.security:spring-security-crypto'
 
-    // lombok 사용
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    //myBatis 사용
-    implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.3'
-
-    //email
-    implementation 'org.springframework.boot:spring-boot-starter-mail'
-    //session
-    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
 }
 
 tasks.named('test') {

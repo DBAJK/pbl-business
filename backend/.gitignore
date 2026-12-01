@@ -35,3 +35,10 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Local ###
+# 접속 정보 · 비밀값 (application-local.yml.example 참고)
+src/main/resources/application-local.yml
+# 프론트엔드 빌드 결과 (frontend 에서 npm run build 로 생성)
+src/main/resources/static/vue/
+src/main/resources/templates/vue/
