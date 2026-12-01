@@ -16,6 +16,9 @@
             <if test="detailedAddress != null and detailedAddress != ''">
                 AND b.detailed_address LIKE '%' || #{detailedAddress} || '%'
             </if>
+            <if test="processMthCd != null and processMthCd != ''">
+                AND w.process_mth_cd = #{processMthCd}
+            </if>
         </where>
         GROUP BY b.business_id, b.business_name, b.registration_number, b.verification_status, b.detailed_address, w.process_mth_cd
     </sql>
@@ -26,6 +29,7 @@
                w.process_mth_cd
         <include refid="searchFrom"/>
         ORDER BY b.business_id
+        LIMIT #{size} OFFSET #{offset}
     </select>
 
     <select id="count" parameterType="com.business.backend.business.BusinessSearchCondition" resultType="int">

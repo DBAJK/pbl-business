@@ -1,6 +1,7 @@
 package com.business.backend.business;
 
 import com.business.backend.business.nts.NtsStatus;
+import com.business.backend.common.PageResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,12 +14,12 @@ public class BusinessService {
 
     private final BusinessMapper businessMapper;
 
-    public List<Business> search(BusinessSearchCondition condition) {
-        return businessMapper.search(condition);
-    }
-
-    public int count(BusinessSearchCondition condition) {
-        return businessMapper.count(condition);
+    public PageResponse<Business> search(BusinessSearchCondition condition) {
+        return new PageResponse<>(
+                businessMapper.search(condition),
+                businessMapper.count(condition),
+                condition.getPage(),
+                condition.getSize());
     }
 
     /** 등록된 사업장이면 폐기물 처리 방법을 저장하고 true, 등록되지 않은 사업장이면 false */

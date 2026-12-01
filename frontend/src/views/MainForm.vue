@@ -89,7 +89,7 @@
         <tbody>
           <tr
             v-for="(business, index) in paginatedBusinesses"
-            :key="business.id"
+            :key="business.businessId || `new-${index}`"
             :class="{ editableRow: business.isEditable }"
           >
             <td>{{ (currentPage - 1) * itemsPerPage + index + 1 }}</td>
@@ -161,7 +161,9 @@ export default {
   data() {
     return {
       isDetailed: false,
-      filteredBusinesses: [],
+      businesses: [],      // 현재 페이지 (서버 페이징)
+      newRows: [],         // '사업장 추가'로 입력 중인 행 (저장 전)
+      totalBusinesses: 0,  // 조건에 맞는 전체 건수
       businessName: "",
       registrationNumber: "",
       detailedAddress: "",
@@ -198,29 +200,13 @@ export default {
   //   }
   // },
   computed: {
-    totalBusinesses() {
-      return this.filteredBusinesses.length;
-    },
     paginatedBusinesses() {
-      const businesses = this.filteredBusinesses || [];
-      
-
-      // 2. 필터링 로직
-      const filteredBusinesses = this.selectedWasteTreatment
-        ? businesses.filter(
-            (business) => business.processMthCd === this.selectedWasteTreatment
-          )
-        : businesses;
-
-      // 3. 페이지네이션 적용
-      const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-      const endIndex = startIndex + this.itemsPerPage;
-
-      return filteredBusinesses.slice(startIndex, endIndex);
+      // 입력 중인 새 행을 현재 페이지 위에 함께 보여준다
+      return [...this.newRows, ...this.businesses];
     },
     
     totalPages() {
-      return Math.ceil(this.totalBusinesses / this.itemsPerPage);
+      return Math.max(Math.ceil(this.totalBusinesses / this.itemsPerPage), 1);
     },
     currentGroupStart() {
       return Math.floor((this.currentPage - 1) / this.pageGroupSize) * this.pageGroupSize + 1;
@@ -236,8 +222,13 @@ export default {
       return pages;
     },
   },
+  watch: {
+    selectedWasteTreatment() { // 처리 방법 필터도 서버 조회 조건
+      this.fetchBusinesses(1);
+    },
+  },
   mounted() {
-    this.searchBusiness();
+    this.fetchBusinesses(1);
   },
   methods: {
     showSummary() {
@@ -253,7 +244,7 @@ export default {
       this.$router.push("/EmailForm");
     },
     upCmpy() { // 사업장 추가 버튼 클릭시 행 추가
-      this.filteredBusinesses.unshift({
+      this.newRows.unshift({
         businessName: "",
         registrationNumber: "",
         status: "",
@@ -262,31 +253,39 @@ export default {
         isEditable: true,
       });
     },
-    async searchBusiness() { // 사업자 검색 메서드
+    searchBusiness() { // 조회 버튼 : 조건이 바뀌므로 1페이지부터
+      this.fetchBusinesses(1);
+    },
+    async fetchBusinesses(page) { // 사업자 검색 (서버 페이징 · 처리 방법 필터)
       try {
         const response = await this.$axios.get("/api/businesses", {
           params: {
             registrationNumber: this.registrationNumber,
             detailedAddress: this.detailedAddress,
             businessName: this.businessName,
+            processMthCd: this.selectedWasteTreatment,
+            page: page,
+            size: this.itemsPerPage,
           },
         });
-        this.filteredBusinesses = response.data.businesses;
+        this.businesses = response.data.items;
+        this.totalBusinesses = response.data.total;
+        this.currentPage = response.data.page;
       } catch (error) {
         console.error("API 호출 에러:", error.message);
         alert("데이터를 불러오는 중 오류가 발생했습니다.");
       }
     },
     changePage(page) { // 페이지 변경 메서드
-      if (page > 0 && page <= this.totalPages) {
-        this.currentPage = page;
+      if (page > 0 && page <= this.totalPages && page !== this.currentPage) {
+        this.fetchBusinesses(page);
       }
     },
     changeGroup(direction) { //이전, 다음 버튼에 대한 페이지 그룹 전환 메서드
       if (direction === -1 && this.currentGroupStart > 1) {
-        this.currentPage = this.currentGroupStart - 1;
+        this.fetchBusinesses(this.currentGroupStart - 1);
       } else if (direction === 1 && this.currentGroupEnd < this.totalPages) {
-        this.currentPage = this.currentGroupEnd + 1;
+        this.fetchBusinesses(this.currentGroupEnd + 1);
       }
     },
 
@@ -311,7 +310,7 @@ export default {
     },
 
     async saveBusinesses() { // 새로운 저장 메서드
-      const editableBusinesses = this.filteredBusinesses.filter((business) => business.isEditable);
+      const editableBusinesses = [...this.newRows];
 
       if (editableBusinesses.length === 0) {
         alert("저장할 사업장이 없습니다.");
@@ -327,7 +326,7 @@ export default {
             processMthCd: business.processMthCd,
           });
           alert(`${business.businessName} 사업장 정보를 저장하였습니다.`);
-          business.isEditable = false; // 저장 성공 시 비편집 상태로 변경
+          this.newRows = this.newRows.filter((row) => row !== business); // 저장된 행은 입력 목록에서 제거
         } catch (error) {
           if (error.response?.status === 404) {
             alert(`${business.businessName}은 폐기물 처리 사업장이 아닙니다\n사업장 정보를 정확히 입력해주세요.`);
@@ -337,6 +336,7 @@ export default {
           }
         }
       }
+      this.fetchBusinesses(this.currentPage); // 저장 결과 반영
     },
 
     async logout(){ // 로그아웃 

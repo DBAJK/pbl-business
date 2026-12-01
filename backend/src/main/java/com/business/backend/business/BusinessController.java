@@ -1,5 +1,6 @@
 package com.business.backend.business;
 
+import com.business.backend.common.PageResponse;
 import com.business.backend.common.SessionUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -17,12 +18,10 @@ public class BusinessController {
     private final BusinessService businessService;
     private final BusinessVerifier businessVerifier;
 
+    /** 사업장 검색 (서버 페이징) : ?businessName=&registrationNumber=&detailedAddress=&processMthCd=&page=1&size=20 */
     @GetMapping
-    public Map<String, Object> search(BusinessSearchCondition condition) {
-        return Map.of(
-                "businesses", businessService.search(condition),
-                "total", businessService.count(condition)
-        );
+    public PageResponse<Business> search(BusinessSearchCondition condition) {
+        return businessService.search(condition);
     }
 
     @PostMapping("/waste")
